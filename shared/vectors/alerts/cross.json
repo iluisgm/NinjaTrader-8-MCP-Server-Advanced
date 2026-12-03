@@ -1,0 +1,239 @@
+{
+  "about": "The cross rule of DESIGN.md \u00a78 / API.md \u00a75.9 (T-091, T-092). Create an alert with condition, level (rounded to tick) and the known price 'start' (null = unknown); feed 'prices' in order as trades (and as closes of consecutive bars); 'fires' is the index of the price that fires it (null = never). 'notes' are the create notes when a feed exists. Shared by core (C#) and the fake bridge (TS).",
+  "cases": [
+    {
+      "name": "crossAbove from below fires at the level",
+      "condition": "crossAbove",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20149.75,
+      "prices": [
+        20149.5,
+        20150,
+        20151
+      ],
+      "fires": 1,
+      "notes": []
+    },
+    {
+      "name": "crossAbove fires on a jump over the level",
+      "condition": "crossAbove",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20148,
+      "prices": [
+        20152
+      ],
+      "fires": 0,
+      "notes": []
+    },
+    {
+      "name": "crossAbove created above waits for a real cross",
+      "condition": "crossAbove",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20151,
+      "prices": [
+        20152,
+        20150.5,
+        20149.75,
+        20150.25
+      ],
+      "fires": 3,
+      "notes": [
+        "PRICE_ALREADY_ABOVE"
+      ]
+    },
+    {
+      "name": "crossAbove created at the level: moving up does not fire",
+      "condition": "crossAbove",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20150,
+      "prices": [
+        20150.5,
+        20149.5,
+        20150
+      ],
+      "fires": 2,
+      "notes": [
+        "PRICE_ALREADY_ABOVE"
+      ]
+    },
+    {
+      "name": "crossAbove with no known price: the first price only sets the side",
+      "condition": "crossAbove",
+      "level": 20150,
+      "tick": 0.25,
+      "start": null,
+      "prices": [
+        20149,
+        20151
+      ],
+      "fires": 1,
+      "notes": []
+    },
+    {
+      "name": "crossAbove with no known price: a first price above never fires by itself",
+      "condition": "crossAbove",
+      "level": 20150,
+      "tick": 0.25,
+      "start": null,
+      "prices": [
+        20151,
+        20152,
+        20150
+      ],
+      "fires": null,
+      "notes": []
+    },
+    {
+      "name": "crossAbove stays below",
+      "condition": "crossAbove",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20140,
+      "prices": [
+        20145,
+        20149.75
+      ],
+      "fires": null,
+      "notes": []
+    },
+    {
+      "name": "crossAbove fires once",
+      "condition": "crossAbove",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20149,
+      "prices": [
+        20151,
+        20149,
+        20151
+      ],
+      "fires": 0,
+      "notes": []
+    },
+    {
+      "name": "crossBelow from above fires at the level",
+      "condition": "crossBelow",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20151,
+      "prices": [
+        20150.25,
+        20150
+      ],
+      "fires": 1,
+      "notes": []
+    },
+    {
+      "name": "crossBelow created below waits for a real cross",
+      "condition": "crossBelow",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20149,
+      "prices": [
+        20148,
+        20151,
+        20149.75
+      ],
+      "fires": 2,
+      "notes": [
+        "PRICE_ALREADY_BELOW"
+      ]
+    },
+    {
+      "name": "crossBelow created at the level",
+      "condition": "crossBelow",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20150,
+      "prices": [
+        20149,
+        20151,
+        20150
+      ],
+      "fires": 2,
+      "notes": [
+        "PRICE_ALREADY_BELOW"
+      ]
+    },
+    {
+      "name": "cross up",
+      "condition": "cross",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20149,
+      "prices": [
+        20151
+      ],
+      "fires": 0,
+      "notes": []
+    },
+    {
+      "name": "cross down",
+      "condition": "cross",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20151,
+      "prices": [
+        20150.25,
+        20149
+      ],
+      "fires": 1,
+      "notes": []
+    },
+    {
+      "name": "cross touching the level from above",
+      "condition": "cross",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20151,
+      "prices": [
+        20150
+      ],
+      "fires": 0,
+      "notes": []
+    },
+    {
+      "name": "cross created at the level: moving away does not fire",
+      "condition": "cross",
+      "level": 20150,
+      "tick": 0.25,
+      "start": 20150,
+      "prices": [
+        20151,
+        20152
+      ],
+      "fires": null,
+      "notes": []
+    },
+    {
+      "name": "the level is rounded to the tick",
+      "condition": "crossAbove",
+      "level": 20150.1,
+      "tick": 0.25,
+      "start": 20149.75,
+      "prices": [
+        20150
+      ],
+      "fires": 0,
+      "notes": [],
+      "expectLevel": 20150
+    },
+    {
+      "name": "a 0.01 tick compares within rounding",
+      "condition": "crossAbove",
+      "level": 71.23,
+      "tick": 0.01,
+      "start": 71.2,
+      "prices": [
+        71.23000000000002
+      ],
+      "fires": 0,
+      "notes": [],
+      "expectLevel": 71.23
+    }
+  ]
+}

@@ -1,0 +1,874 @@
+{
+  "about": "POST /v1/drawings validation (API.md §5.5). ok=true cases must be accepted; others must fail with the code and details.field. Shared by core (C#) and the fake bridge (TS).",
+  "cases": [
+    {
+      "name": "zone minimal",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20150,
+        "bottom": 20140
+      },
+      "ok": true
+    },
+    {
+      "name": "zone full",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "scope": "instrument",
+        "top": 20150,
+        "bottom": 20140,
+        "from": "2026-09-25T09:30:00.000-04:00",
+        "to": "2026-09-25T10:30:00.000-04:00",
+        "label": "5m supply",
+        "style": {
+          "color": "#808080",
+          "opacity": 20,
+          "outline": "#A0A0A0",
+          "width": 2,
+          "dash": "dot"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "hline",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080
+      },
+      "ok": true
+    },
+    {
+      "name": "hray",
+      "body": {
+        "chartId": "c1",
+        "kind": "hray",
+        "price": 20080,
+        "from": "2026-09-25T09:30:00.000-04:00"
+      },
+      "ok": true
+    },
+    {
+      "name": "zone top below bottom",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20140,
+        "bottom": 20150
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "top"
+    },
+    {
+      "name": "zone top equals bottom",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20140,
+        "bottom": 20140
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "top"
+    },
+    {
+      "name": "zone with price",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20150,
+        "bottom": 20140,
+        "price": 20145
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "price"
+    },
+    {
+      "name": "zone missing bottom",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20150
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "bottom"
+    },
+    {
+      "name": "zone from after to",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20150,
+        "bottom": 20140,
+        "from": "2026-09-25T10:30:00.000-04:00",
+        "to": "2026-09-25T09:30:00.000-04:00"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "to"
+    },
+    {
+      "name": "hline without price",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "price"
+    },
+    {
+      "name": "hline with top",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "top": 20090
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "top"
+    },
+    {
+      "name": "hline with from",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "from": "2026-09-25T09:30:00.000-04:00"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "from"
+    },
+    {
+      "name": "hray without from",
+      "body": {
+        "chartId": "c1",
+        "kind": "hray",
+        "price": 20080
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "from"
+    },
+    {
+      "name": "line with to",
+      "body": {
+        "chartId": "c1",
+        "kind": "hray",
+        "price": 20080,
+        "from": "2026-09-25T09:30:00.000-04:00",
+        "to": "2026-09-25T10:30:00.000-04:00"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "to"
+    },
+    {
+      "name": "unknown kind",
+      "body": {
+        "chartId": "c1",
+        "kind": "circle",
+        "price": 20080
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "kind"
+    },
+    {
+      "name": "missing chartId",
+      "body": {
+        "kind": "hline",
+        "price": 20080
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "chartId"
+    },
+    {
+      "name": "bad scope",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "scope": "everywhere"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "scope"
+    },
+    {
+      "name": "label too long",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "label": "0123456789012345678901234567890123456789012345678901234567890"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "label"
+    },
+    {
+      "name": "bad colour",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "style": {
+          "color": "red"
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.color"
+    },
+    {
+      "name": "opacity above 100",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "style": {
+          "opacity": 101
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.opacity"
+    },
+    {
+      "name": "width 6",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "style": {
+          "width": 6
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.width"
+    },
+    {
+      "name": "bad dash",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "style": {
+          "dash": "wavy"
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.dash"
+    },
+    {
+      "name": "unknown style field",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "style": {
+          "glow": true
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.glow"
+    },
+    {
+      "name": "unknown field",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "colour": "#808080"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "colour"
+    },
+    {
+      "name": "time without offset",
+      "body": {
+        "chartId": "c1",
+        "kind": "hray",
+        "price": 20080,
+        "from": "2026-09-25T09:30:00"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "from"
+    },
+    {
+      "name": "price zero",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 0
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "price"
+    },
+    {
+      "name": "tool line",
+      "body": {
+        "chartId": "c1",
+        "kind": "line",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool ray",
+      "body": {
+        "chartId": "c1",
+        "kind": "ray",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool extendedLine",
+      "body": {
+        "chartId": "c1",
+        "kind": "extendedLine",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool arrowLine",
+      "body": {
+        "chartId": "c1",
+        "kind": "arrowLine",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ],
+        "style": {
+          "color": "#FF0000",
+          "width": 2
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "tool vline",
+      "body": {
+        "chartId": "c1",
+        "kind": "vline",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool rectangle",
+      "body": {
+        "chartId": "c1",
+        "kind": "rectangle",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ],
+        "style": {
+          "opacity": 30
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "tool ellipse",
+      "body": {
+        "chartId": "c1",
+        "kind": "ellipse",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool triangle",
+      "body": {
+        "chartId": "c1",
+        "kind": "triangle",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          },
+          {
+            "time": "2026-09-25T10:00:00.000-04:00",
+            "price": 20120
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool regionX",
+      "body": {
+        "chartId": "c1",
+        "kind": "regionX",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00"
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00"
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool text",
+      "body": {
+        "chartId": "c1",
+        "kind": "text",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          }
+        ],
+        "text": "OR high"
+      },
+      "ok": true
+    },
+    {
+      "name": "tool marker",
+      "body": {
+        "chartId": "c1",
+        "kind": "marker",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          }
+        ],
+        "marker": "arrowUp"
+      },
+      "ok": true
+    },
+    {
+      "name": "tool fibRetracement",
+      "body": {
+        "chartId": "c1",
+        "kind": "fibRetracement",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool fibExtension",
+      "body": {
+        "chartId": "c1",
+        "kind": "fibExtension",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          },
+          {
+            "time": "2026-09-25T10:00:00.000-04:00",
+            "price": 20120
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "tool riskReward",
+      "body": {
+        "chartId": "c1",
+        "kind": "riskReward",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20110
+          }
+        ],
+        "ratio": 2
+      },
+      "ok": true
+    },
+    {
+      "name": "tool line one anchor",
+      "body": {
+        "chartId": "c1",
+        "kind": "line",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          }
+        ]
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "anchors"
+    },
+    {
+      "name": "tool line no anchors",
+      "body": {
+        "chartId": "c1",
+        "kind": "line"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "anchors"
+    },
+    {
+      "name": "tool line anchor without price",
+      "body": {
+        "chartId": "c1",
+        "kind": "line",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00"
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ]
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "anchors.price"
+    },
+    {
+      "name": "tool anchor without time",
+      "body": {
+        "chartId": "c1",
+        "kind": "line",
+        "anchors": [
+          {
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ]
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "anchors.time"
+    },
+    {
+      "name": "tool vline with price",
+      "body": {
+        "chartId": "c1",
+        "kind": "vline",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          }
+        ]
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "anchors.price"
+    },
+    {
+      "name": "tool text without text",
+      "body": {
+        "chartId": "c1",
+        "kind": "text",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          }
+        ]
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "text"
+    },
+    {
+      "name": "tool text on a line",
+      "body": {
+        "chartId": "c1",
+        "kind": "line",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ],
+        "text": "x"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "text"
+    },
+    {
+      "name": "tool bad marker",
+      "body": {
+        "chartId": "c1",
+        "kind": "marker",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          }
+        ],
+        "marker": "star"
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "marker"
+    },
+    {
+      "name": "tool riskReward without ratio",
+      "body": {
+        "chartId": "c1",
+        "kind": "riskReward",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20110
+          }
+        ]
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "ratio"
+    },
+    {
+      "name": "tool riskReward entry equals stop",
+      "body": {
+        "chartId": "c1",
+        "kind": "riskReward",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          }
+        ],
+        "ratio": 2
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "anchors"
+    },
+    {
+      "name": "tool rectangle flat",
+      "body": {
+        "chartId": "c1",
+        "kind": "rectangle",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20100
+          }
+        ]
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "anchors"
+    },
+    {
+      "name": "tool with top",
+      "body": {
+        "chartId": "c1",
+        "kind": "rectangle",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ],
+        "top": 20150
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "top"
+    },
+    {
+      "name": "zone with outlineOpacity",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20150,
+        "bottom": 20140,
+        "style": {
+          "opacity": 8,
+          "outlineOpacity": 0
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "rectangle with outlineOpacity",
+      "body": {
+        "chartId": "c1",
+        "kind": "rectangle",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ],
+        "style": {
+          "outlineOpacity": 40
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "outlineOpacity above 100",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20150,
+        "bottom": 20140,
+        "style": {
+          "outlineOpacity": 101
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.outlineOpacity"
+    },
+    {
+      "name": "outlineOpacity not whole",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20150,
+        "bottom": 20140,
+        "style": {
+          "outlineOpacity": 50.5
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.outlineOpacity"
+    },
+    {
+      "name": "outlineOpacity on an hline",
+      "body": {
+        "chartId": "c1",
+        "kind": "hline",
+        "price": 20080,
+        "style": {
+          "outlineOpacity": 50
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.outlineOpacity"
+    },
+    {
+      "name": "outlineOpacity on a line tool",
+      "body": {
+        "chartId": "c1",
+        "kind": "line",
+        "anchors": [
+          {
+            "time": "2026-09-25T09:30:00.000-04:00",
+            "price": 20100
+          },
+          {
+            "time": "2026-09-25T09:45:00.000-04:00",
+            "price": 20140
+          }
+        ],
+        "style": {
+          "outlineOpacity": 50
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.outlineOpacity"
+    },
+    {
+      "name": "eight-digit outline colour",
+      "body": {
+        "chartId": "c1",
+        "kind": "zone",
+        "top": 20150,
+        "bottom": 20140,
+        "style": {
+          "outline": "#4032CD32"
+        }
+      },
+      "code": "INVALID_ARGUMENT",
+      "field": "style.outline"
+    }
+  ]
+}

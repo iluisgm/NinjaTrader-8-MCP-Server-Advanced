@@ -1,0 +1,33 @@
+{
+  "name": "nt8-agent-bridge-mcp",
+  "version": "0.3.0",
+  "private": true,
+  "description": "MCP server for NT8 Agent Bridge. Read, draw, control and draft plans; the default profile never touches orders (D-001).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "nt8-agent-bridge-mcp": "dist/index.js",
+    "nt8bridge-apply": "dist/apply/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "vitest run test/unit",
+    "test:contract": "vitest run test/contract",
+    "typecheck": "tsc --noEmit",
+    "fake-bridge": "tsx src/fake/main.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "@xmldom/xmldom": "0.9.12",
+    "xpath": "0.0.34",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.3",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.0.2"
+  }
+}

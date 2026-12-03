@@ -1,0 +1,142 @@
+# Runs everything that needs no NinjaTrader on every push and pull request (RULE 2: NinjaScript itself only compiles on
+# the owner's PC). The contract suite runs against the in-process fake bridge, never against a real NinjaTrader.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: C# core (net48 + net8.0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Release build, both targets, warnings are errors
+        run: dotnet build core/AgentBridge.Core.csproj -c Release
+      - name: Unit tests
+        run: dotnet test core/tests
+      - name: Known vulnerabilities in NuGet packages
+        run: |
+          dotnet list core/tests/AgentBridge.Core.Tests.csproj package --vulnerable --include-transitive | tee vuln.txt
+          if grep -q "has the following vulnerable packages" vuln.txt; then exit 1; fi
+      - name: The core never references NinjaTrader
+        run: |
+          if grep -rnE '^\s*using\s+NinjaTrader' core/src; then
+            echo "core/src must not reference NinjaTrader: it is built and tested without it (D-015)."
+            exit 1
+          fi
+
+  mcp:
+    name: MCP server (unit, contract vs fake, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mcp-server
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+      - name: One version everywhere (VERSION, BridgeInfo.cs, package.json, CHANGELOG.md)
+        run: node ../scripts/version.mjs check
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Known vulnerabilities in shipped dependencies (high or worse fails)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Unit tests
+        run: npm test
+      - name: Contract tests against the fake bridge
+        run: npm run test:contract
+        env:
+          CONTRACT_USE_FAKE: "1"
+          CONTRACT_ALLOW_WRITES: "1"
+      - run: npm run build
+
+  package:
+    name: Release package (zip + checksum)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+      - run: bash scripts/package-release.sh
+      - name: Keep the package as a download of this run
+        uses: actions/upload-artifact@v5
+        with:
+          name: nt8-agent-bridge-package
+          path: |
+            dist-release/*.zip
+            dist-release/*.sha256
+          retention-days: 14
+
+  installer:
+    name: Installer on ${{ matrix.name }}
+    needs: package
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows PowerShell 5.1
+            shell: powershell
+          - os: ubuntu-latest
+            name: PowerShell 7
+            shell: pwsh
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v5
+        with:
+          name: nt8-agent-bridge-package
+          path: pkg
+      - name: Install, upgrade, downgrade and uninstall against a fake NinjaTrader folder
+        run: |
+          $zip = Get-ChildItem -Path pkg -Filter *.zip | Select-Object -First 1
+          $want = (Get-Content -LiteralPath "$($zip.FullName).sha256" -Raw).Split(' ')[0].ToUpperInvariant()
+          if ((Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash -ne $want) { throw 'zip checksum mismatch' }
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath pkgx
+          $dir = Get-ChildItem -Path pkgx -Directory | Select-Object -First 1
+          & ./scripts/test-installer.ps1 -Package $dir.FullName
+          exit $LASTEXITCODE
+
+  secrets:
+    name: Secret scan (whole history, design/PUBLIC-READINESS.md)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: gitleaks 8.24.2 over every commit of every branch
+        run: |
+          curl -sSL -o gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.24.2/gitleaks_8.24.2_linux_x64.tar.gz
+          echo "fa0500f6b7e41d28791ebc680f5dd9899cd42b58629218a5f041efa899151a8e  gl.tgz" | sha256sum -c -
+          tar xzf gl.tgz gitleaks
+          git fetch --quiet origin '+refs/heads/*:refs/remotes/origin/*'
+          ./gitleaks git --log-opts="--all" --redact --no-banner --config .gitleaks.toml .

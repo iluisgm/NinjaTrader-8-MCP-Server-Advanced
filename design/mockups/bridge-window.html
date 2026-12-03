@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Bridge window</title>
+<!-- Mockup only. All data is fake. Visual language: docs/ui-foundation/ (D-010). Ships as a WPF NTWindow. -->
+<style>
+:root{
+  --page:#0a0a0c; --ink:#0f0f12; --card:#17171b; --card2:#1d1d22; --line:#2a2a31; --line2:#34343c;
+  --text:#e6e6e6; --sub:#a0a0a8; --muted:#6e6e78; --red:#d1242c; --redfill:#c01f27;
+  --green:#3fb950; --amber:#e8a33d; --err:#f85149; --blue:#008cff; --cap:#1e1e1e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:12px/1.45 "Segoe UI",system-ui,sans-serif}
+.page{max-width:820px;margin:0 auto;padding:18px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px}
+.opt{color:var(--sub);display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.frame{width:780px;max-width:100%;border:1px solid #3e3d42;background:var(--ink);margin:0 auto;overflow:hidden}
+.cap{height:30px;background:var(--cap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#ccc}
+.cap .wb{display:flex;gap:16px;color:#999;font-size:13px}
+.hidden{display:none!important}
+.mono{font-family:Consolas,"Cascadia Mono",monospace}
+.chip{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;line-height:17px;vertical-align:1px}
+.chip.sim{background:#232329;color:var(--sub);border:1px solid var(--line2)}
+.chip.armed{background:var(--redfill);color:#fff;border:1px solid var(--redfill);font-weight:600;letter-spacing:.4px}
+.chip.draft{background:transparent;color:var(--sub);border:1px solid var(--line2);letter-spacing:.4px}
+.chip.end{background:transparent;color:var(--muted);border:1px solid var(--line);letter-spacing:.4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.g{background:var(--green)}.a{background:var(--amber)}.n{background:#55555e}.r{background:var(--err)}
+.btn{background:#232329;color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#4a4a54;background:#28282f}
+.btn.ghost{background:transparent}
+.btn:disabled{color:var(--muted);cursor:not-allowed;background:transparent;border-color:var(--line)}
+.cb{display:inline-block;width:13px;height:13px;border:1px solid #5a5a64;border-radius:3px;vertical-align:-2px;margin-right:6px;background:#1f1f24;position:relative}
+.cb.on{background:#3a3a44;border-color:#8a8a94}
+.cb.on::after{content:"";position:absolute;left:3.5px;top:.5px;width:4px;height:8px;border:solid #e6e6e6;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.win{height:680px;display:flex;flex-direction:column;padding:14px 14px 12px;gap:10px}
+.hdr h1{font-size:16px;font-weight:600;margin:0;letter-spacing:.2px}
+.hdr .tag{color:var(--muted);font-size:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.ctl{padding:12px;display:flex;flex-direction:column;gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.tile .l{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.tile .v{font-size:15px;font-weight:600;margin-top:2px}
+.tile .s{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner{border:1px solid rgba(232,163,61,.45);background:rgba(232,163,61,.10);color:#f0c27a;border-radius:6px;padding:7px 10px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:2px}
+.tabs button{background:transparent;border:0;color:#ccc;padding:7px 14px 8px;font:inherit;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:#fff;border-bottom-color:var(--blue)}
+.tabs .cnt{color:var(--muted);margin-left:5px;font-size:11px}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tool{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tool .sp{flex:1}
+.fil{display:inline-flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+.fil button{background:transparent;border:0;color:var(--sub);padding:4px 11px;font:inherit;cursor:pointer}
+.fil button.on{background:#2a2a31;color:var(--text)}
+.scroll{flex:1;min-height:0;overflow:auto}
+.foot{padding:7px 10px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+/* plan cards */
+.plans{padding:10px;display:flex;flex-direction:column;gap:10px}
+.plan{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;border-left:3px solid var(--line2)}
+.plan.is-armed{border-left-color:var(--red)}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ph .nm{font-weight:600;font-size:13px}
+.ph .id{color:var(--muted);font-size:11px}
+.ph .sp{flex:1}
+.grid{display:grid;grid-template-columns:110px minmax(0,1fr);gap:2px 10px;margin-top:8px}
+.grid .k{color:var(--muted);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;padding-top:1px}
+.grid .v{color:var(--sub)}
+.grid .v b{color:var(--text);font-weight:600}
+.act{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.arm{border:0;border-radius:6px;padding:8px 16px;font:600 12.5px "Segoe UI",sans-serif;cursor:pointer;min-width:230px;text-align:left;letter-spacing:.3px}
+.arm.off{background:transparent;color:var(--text);border:2px solid var(--line2)}
+.arm.off:hover{border-color:#5a5a64}
+.arm.on{background:var(--redfill);color:#fff;border:2px solid var(--redfill)}
+.arm:disabled{color:var(--muted);cursor:not-allowed;border-color:var(--line)}
+.act .why{color:var(--sub);font-size:11.5px}
+.act .why .mono{color:var(--text)}
+.confirm{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--card2)}
+.confirm .t{flex:1;color:var(--text)}
+.issue{margin-top:8px;color:var(--sub);font-size:11.5px}
+.sec{padding:10px 10px 2px;font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;text-align:left;color:var(--muted);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+td{padding:6px 10px;border-bottom:1px solid #202026;white-space:nowrap}
+tr:hover td{background:#1b1b20}
+.log{font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px}
+.ln{display:grid;grid-template-columns:62px 58px minmax(0,1fr);gap:8px;padding:2px 10px;border-left:2px solid transparent}
+.ln .tm{color:var(--muted)}
+.ln .lv{font-size:10.5px}
+.lv.read{color:var(--muted)}.lv.warn{color:var(--amber)}.lv.err{color:var(--err)}.lv.act{color:#fff}.lv.plan{color:#fff}
+.ln.act,.ln.plan{border-left-color:#4a4a54;background:rgba(255,255,255,.025)}
+.ln.act .ms,.ln.plan .ms{color:#fff}
+.ln .ms{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 12px;border-bottom:1px solid var(--line)}
+.drow .t{font-weight:600}
+.drow .d{color:var(--sub);font-size:11.5px}
+.notes{max-width:780px;margin:14px auto 0;color:var(--sub)}
+.notes li{margin:3px 0}
+@media (max-width:640px){.tiles{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.arm{min-width:0;width:100%}.win{height:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="bar">
+    <label class="opt" id="optWarn"><span class="cb" id="cbWarn"></span>Show a warning state</label>
+    <label class="opt" id="optAgent"><span class="cb on" id="cbAgent"></span>Agent connected</label>
+  </div>
+
+  <div class="frame">
+    <div class="cap"><span>NT8 Agent Bridge&nbsp;&nbsp;&nbsp;v0.1.0</span><span class="wb"><span>&#8212;</span><span>&#9633;</span><span>&#10005;</span></span></div>
+    <div class="win">
+
+      <div class="hdr">
+        <h1>Agent Bridge</h1>
+        <div class="tag">Lets an AI agent read your charts, draw, change settings and draft plans. It never places, changes or cancels an order. Plans run only after you arm them here.</div>
+      </div>
+
+      <div class="card ctl">
+        <div class="tiles">
+          <div class="tile">
+            <div class="l"><span class="dot g" id="dAgent"></span>Agent</div>
+            <div class="v" id="vAgent">Connected</div>
+            <div class="s" id="sAgent">MCP server &middot; last call 4 s ago</div>
+          </div>
+          <div class="tile">
+            <div class="l"><span class="dot g" id="dCharts"></span>Charts</div>
+            <div class="v">3 of 4 ready</div>
+            <div class="s">MNQ 12-26 &middot; 5 Minute has no helper</div>
+          </div>
+          <div class="tile">
+            <div class="l"><span class="dot n" id="dPlans"></span>Plans</div>
+            <div class="v" id="vPlans">1 armed &middot; 2 drafts</div>
+            <div class="s">Sim only &middot; ceiling 1 contract</div>
+          </div>
+        </div>
+        <div class="banner hidden" id="banner">Data connection lost at 10:41:07. 1 plan is on hold and will not trigger. Once the connection is back, open its card and click Continue (or Disarm).</div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="on" data-t="pl">Plans<span class="cnt" id="cntPlans">3 open</span></button>
+        <button data-t="ac">Activity</button>
+        <button data-t="st">Settings queue<span class="cnt">1</span></button>
+        <button data-t="co">Connection</button>
+      </div>
+
+      <!-- PLANS -->
+      <div class="card pane" id="p-pl">
+        <div class="scroll">
+          <div class="plans" id="plans"></div>
+          <div class="sec">Finished today</div>
+          <table>
+            <thead><tr><th>Plan</th><th>State</th><th>Why</th><th>At</th></tr></thead>
+            <tbody>
+              <tr><td>p_0002 &middot; Long the 30s reclaim</td><td><span class="chip end">CANCELLED</span></td><td class="mono">STOP_WRONG_SIDE <span style="color:var(--muted)">stop 20098.00 &ge; last 20097.75</span></td><td class="mono">09:52:30</td></tr>
+              <tr><td>p_0001 &middot; Short the open drive</td><td><span class="chip end">EXPIRED</span></td><td style="color:var(--muted)">never triggered</td><td class="mono">09:45:00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="foot">Status lives here. Alerts only when something fails. Plans are drafted by the agent; only you can arm them. The agent can disarm only after you confirm in chat.</div>
+      </div>
+
+      <!-- ACTIVITY -->
+      <div class="card pane hidden" id="p-ac">
+        <div class="tool">
+          <div class="fil" id="fil">
+            <button class="on" data-f="act">Actions</button>
+            <button data-f="warn">Warnings</button>
+            <button data-f="all">All</button>
+          </div>
+          <span class="sp"></span>
+          <button class="btn ghost">Clear</button>
+        </div>
+        <div class="scroll log" id="log"></div>
+      </div>
+
+      <!-- SETTINGS QUEUE -->
+      <div class="card pane hidden" id="p-st">
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Setting</th><th>Change</th><th>Why</th><th>Status</th><th></th></tr></thead>
+            <tbody id="props"></tbody>
+          </table>
+        </div>
+        <div class="foot">Approved changes are applied only while NinjaTrader is closed, when you run <span class="mono">nt8bridge-apply</span>. It backs up the file first. Effective at the next start.</div>
+      </div>
+
+      <!-- CONNECTION -->
+      <div class="card pane hidden" id="p-co">
+        <div class="scroll">
+          <div class="drow"><div><div class="t">Listening</div><div class="d mono">127.0.0.1:47651 &middot; this PC only &middot; API 1.0</div></div><span><span class="dot g"></span>Up since 09:14:02</span></div>
+          <div class="drow"><div><div class="t">Session file</div><div class="d mono">%LOCALAPPDATA%\NT8AgentBridge\session.json</div><div class="d">New access key at every NinjaTrader start. Never shown.</div></div><button class="btn">Open folder</button></div>
+          <div class="drow"><div><div class="t">Accounts</div><div class="d">Plans arm on simulation accounts only while we test. Live is switched on by you, after Sim acceptance.</div></div><span class="chip sim">SIM ONLY</span></div>
+          <div class="drow"><div><div class="t">Limits</div><div class="d">Contract ceiling 1 &middot; minimum stop distance 4 ticks &middot; plans expire within 12 h</div></div><button class="btn ghost">Edit config file</button></div>
+          <div class="drow"><div><div class="t">Adapters</div><div class="d">sample 0.1.0 &middot; 3 items. No setup adapter installed.</div></div><button class="btn ghost">Rescan</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <ul class="notes">
+    <li>Mockup of the NinjaTrader window for NT8 Agent Bridge. All data is fake. Shipped version: WPF <span class="mono">NTWindow</span>, frozen static brushes.</li>
+    <li>Red appears only for ARMED. Amber only for a current, real warning. Try: Arm the draft, Disarm, the warning toggle, the Activity filter.</li>
+  </ul>
+</div>
+
+<script>
+const PLANS = [
+  { id:"p_0004", rev:2, hash:"3f9a1c0e7b21", name:"Short the confirmed 1m trend break", state:"armed", acct:"Sim101",
+    rows:[
+      ["Trigger","1 Minute close &middot; <b>trend break confirmed</b>, down <span style='color:var(--muted)'>(adapter sample.close_vs_sma)</span>"],
+      ["Entry","<b>Short</b> at market &middot; expects <b>flat</b>"],
+      ["Stop","High of the last bar inside the trend <b>+1 tick</b> &middot; computed at trigger"],
+      ["Size","Risk <b>$70</b> &middot; max $75 &middot; ceiling 1"],
+      ["Chart","MNQ 12-26 &middot; 1 Minute <span class='mono' style='color:var(--muted)'>c2</span>"],
+      ["Expires","<b>12:00</b> &middot; in 1 h 12 m"],
+      ["Last check","<span class='mono'>10:47:00</span> condition false &middot; if now: stop <span class='mono'>20131.25</span>, qty 1, risk $60.50"]
+    ]},
+  { id:"p_0005", rev:1, hash:"b07d52e19a44", name:"Add 1 on zone hold", state:"draft", acct:"Sim101",
+    rows:[
+      ["Trigger","1 Minute bar touches the bottom of zone <span class='mono'>AB_Z_0007</span> and closes below it"],
+      ["Entry","<b>Short +1</b> at market (scale-in) &middot; expects <b>short 1</b>"],
+      ["Stop","Same as the position's stop &middot; own stop order"],
+      ["Size","<b>1</b> contract &middot; max risk $120"],
+      ["Chart","MNQ 12-26 &middot; 1 Minute <span class='mono' style='color:var(--muted)'>c2</span>"],
+      ["Expires","12:00"]
+    ]},
+  { id:"p_0006", rev:1, hash:"c41e0f6a2d93", name:"Long above the 5m range", state:"draft", acct:"Sim101", blocked:"Chart MNQ 12-26 · 5 Minute has no helper. Add the Agent Bridge Helper indicator to it.",
+    rows:[
+      ["Trigger","5 Minute close above <span class='mono'>20180.00</span>"],
+      ["Entry","<b>Long</b> at market &middot; expects <b>flat</b>"],
+      ["Stop","Lowest low of the last 3 bars <b>&minus;1 tick</b>"],
+      ["Size","Risk <b>$70</b> &middot; max $75 &middot; ceiling 1"],
+      ["Expires","15:00"]
+    ]}
+];
+let confirmId = null;
+function drawPlans(){
+  const box = document.getElementById("plans"); box.innerHTML = "";
+  PLANS.forEach(p => {
+    const d = document.createElement("div");
+    d.className = "plan" + (p.state==="armed" ? " is-armed" : "");
+    const chip = p.state==="armed" ? '<span class="chip armed">ARMED</span>' : '<span class="chip draft">DRAFT</span>';
+    let h = '<div class="ph">'+chip+'<span class="nm">'+p.name+'</span><span class="id mono">'+p.id+' &middot; r'+p.rev+' &middot; '+p.hash+'</span><span class="sp"></span><span class="chip sim">SIM</span><span class="mono" style="color:var(--sub)">'+p.acct+'</span></div>';
+    h += '<div class="grid">' + p.rows.map(r => '<div class="k">'+r[0]+'</div><div class="v">'+r[1]+'</div>').join("") + '</div>';
+    if (p.state==="armed") {
+      h += '<div class="act"><button class="arm on" data-dis="'+p.id+'">&#9632;&nbsp;&nbsp;ARMED &nbsp;&#8212;&nbsp; click to disarm</button><span class="why">Armed 10:48:12 by you &middot; r'+p.rev+' <span class="mono">'+p.hash+'</span></span></div>';
+    } else if (p.blocked) {
+      h += '<div class="act"><button class="arm off" disabled>&#9679;&nbsp;&nbsp;ARM</button><button class="btn ghost">Delete</button></div>';
+      h += '<div class="issue"><span class="dot r"></span>Cannot arm: '+p.blocked+'</div>';
+    } else {
+      h += '<div class="act"><button class="arm off" data-arm="'+p.id+'">&#9679;&nbsp;&nbsp;ARM &nbsp;&#8212;&nbsp; review, then click</button><button class="btn ghost">Delete</button><span class="why">All checks pass now &middot; stop <span class="mono">20150.00</span>, qty 1, risk $98.00</span></div>';
+      if (confirmId===p.id) {
+        h += '<div class="confirm"><span class="t">Arm <b>'+p.name+'</b> (r'+p.rev+' <span class="mono">'+p.hash+'</span>) on <b>'+p.acct+'</b>? It can enter while you are away.</span><button class="btn" data-ok="'+p.id+'">Arm it</button><button class="btn ghost" data-no="1">Cancel</button></div>';
+      }
+    }
+    d.innerHTML = h; box.appendChild(d);
+  });
+  const armed = PLANS.filter(p=>p.state==="armed").length, drafts = PLANS.filter(p=>p.state==="draft").length;
+  document.getElementById("vPlans").innerHTML = armed + " armed &middot; " + drafts + " draft" + (drafts===1?"":"s");
+  document.getElementById("dPlans").className = "dot " + (armed ? "g" : "n");
+  document.getElementById("cntPlans").textContent = PLANS.length + " open";
+}
+document.getElementById("plans").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const find = id => PLANS.find(p => p.id===id);
+  if (b.dataset.arm) { confirmId = b.dataset.arm; }
+  else if (b.dataset.no) { confirmId = null; }
+  else if (b.dataset.ok) { const p = find(b.dataset.ok); p.state = "armed"; confirmId = null;
+    p.rows.push(["Last check","<span class='mono'>10:49:00</span> condition false &middot; if now: stop <span class='mono'>20150.00</span>, qty 1, risk $98.00"]); }
+  else if (b.dataset.dis) { const p = find(b.dataset.dis); PLANS.splice(PLANS.indexOf(p),1); }
+  drawPlans();
+});
+
+const LOG = [
+  ["09:14:02","read","Bridge started. Listening on 127.0.0.1:47651. Adapters: sample 0.1.0."],
+  ["09:14:03","plan","p_0003 disarmed at start: BRIDGE_RESTARTED. A restart never re-arms."],
+  ["09:31:10","read","get_bars c3 MNQ 12-26 5 Minute x200"],
+  ["09:31:12","act","draw_zone AB_Z_0007 c3 20140.00-20150.00 scope instrument \"5m supply\""],
+  ["09:31:12","act","draw_zone AB_Z_0008 c3 20060.00-20068.50 scope instrument \"5m demand\""],
+  ["09:33:40","act","update_drawing AB_Z_0007 moveTicks +2"],
+  ["09:40:05","act","set_indicator_parameter c2 i0 EMA Period 14 -> 21"],
+  ["09:40:06","read","get_indicator_values c2 i0 x1"],
+  ["09:50:58","act","draft_plan p_0002 r1 \"Long the 30s reclaim\""],
+  ["09:51:20","plan","p_0002 armed by you on Sim101 (r1)"],
+  ["09:52:30","err","p_0002 cancelled: STOP_WRONG_SIDE stop 20098.00 >= last 20097.75. No order sent."],
+  ["10:20:14","warn","HELPER_MISSING c4 MNQ 12-26 5 Minute: agent asked to read it."],
+  ["10:44:51","act","draft_plan p_0004 r2 \"Short the confirmed 1m trend break\""],
+  ["10:45:02","read","check_plan p_0004: condition false, checks pass, qty 1"],
+  ["10:48:12","plan","p_0004 armed by you on Sim101 (r2 3f9a1c0e7b21)"],
+  ["10:52:30","act","propose_setting_change hotkey.drawHorizontalLine None -> Ctrl+H"]
+];
+const LV = {read:"READ",act:"AGENT",plan:"PLAN",warn:"WARN",err:"ERROR"};
+let filter = "act";
+function drawLog(){
+  const box = document.getElementById("log"); box.innerHTML = "";
+  LOG.filter(r => filter==="all" || (filter==="warn" ? (r[1]==="warn"||r[1]==="err") : (r[1]==="act"||r[1]==="plan")))
+    .forEach(r => {
+      const d = document.createElement("div"); d.className = "ln " + r[1];
+      d.innerHTML = '<span class="tm">'+r[0]+'</span><span class="lv '+r[1]+'">'+LV[r[1]]+'</span><span class="ms"></span>';
+      d.querySelector(".ms").textContent = r[2];
+      box.appendChild(d);
+    });
+}
+document.getElementById("fil").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  filter = b.dataset.f;
+  [...document.querySelectorAll("#fil button")].forEach(x => x.classList.toggle("on", x===b));
+  drawLog();
+});
+
+const PROPS = [
+  ["s_0003","Hot key: Draw horizontal line","None &rarr; <b>Ctrl+H</b>","Owner asked in chat","proposed"],
+  ["s_0002","Option: Show bar timer","Off &rarr; <b>On</b>","Owner asked in chat","approved"]
+];
+function drawProps(){
+  const tb = document.getElementById("props"); tb.innerHTML = "";
+  PROPS.forEach(p => {
+    const tr = document.createElement("tr");
+    const st = p[4]==="proposed" ? '<span class="dot a"></span>Waiting for you' : p[4]==="approved" ? '<span class="dot g"></span>Approved &middot; applies at next close' : '<span class="dot n"></span>Rejected';
+    const bt = p[4]==="proposed" ? '<button class="btn" data-ap="'+p[0]+'">Approve</button> <button class="btn ghost" data-rj="'+p[0]+'">Reject</button>' : '';
+    tr.innerHTML = '<td>'+p[1]+'</td><td>'+p[2]+'</td><td style="color:var(--sub)">'+p[3]+'</td><td>'+st+'</td><td style="text-align:right">'+bt+'</td>';
+    tb.appendChild(tr);
+  });
+}
+document.getElementById("props").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const p = PROPS.find(x => x[0]===(b.dataset.ap||b.dataset.rj));
+  p[4] = b.dataset.ap ? "approved" : "rejected"; drawProps();
+});
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  [...document.querySelectorAll("#tabs button")].forEach(x => x.classList.toggle("on", x===b));
+  ["pl","ac","st","co"].forEach(t => document.getElementById("p-"+t).classList.toggle("hidden", t!==b.dataset.t));
+});
+
+let warn = false, agent = true;
+function drawState(){
+  document.getElementById("cbWarn").classList.toggle("on", warn);
+  document.getElementById("cbAgent").classList.toggle("on", agent);
+  document.getElementById("banner").classList.toggle("hidden", !warn);
+  document.getElementById("dAgent").className = "dot " + (agent ? "g" : "n");
+  document.getElementById("vAgent").textContent = agent ? "Connected" : "Idle";
+  document.getElementById("sAgent").innerHTML = agent ? "MCP server &middot; last call 4 s ago" : "No calls in 20 min &middot; bridge still listening";
+}
+document.getElementById("optWarn").addEventListener("click", () => { warn = !warn; drawState(); });
+document.getElementById("optAgent").addEventListener("click", () => { agent = !agent; drawState(); });
+
+drawPlans(); drawLog(); drawProps(); drawState();
+(function(){
+  const h = (location.hash || "").slice(1).split(",");
+  ["ac","st","co"].forEach(t => { if (h.indexOf(t) >= 0) document.querySelector('#tabs [data-t="'+t+'"]').click(); });
+  if (h.indexOf("alert") >= 0) { warn = true; drawState(); }
+})();
+</script>
+</body>
+</html>

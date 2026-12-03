@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INVENTED for tests (T-056): not a NinjaTrader file. Element names follow design/settings-candidates.md; values are made up. -->
+<NinjaTrader>
+  <GeneralOptions>
+    <ShowToolTips>true</ShowToolTips>
+    <Skin>Slate Dark</Skin>
+    <LogsMaintainedDays>30</LogsMaintainedDays>
+    <SoundOrderFilled>OrderFilled.wav</SoundOrderFilled>
+  </GeneralOptions>
+  <Twice><Item>1</Item><Item>2</Item></Twice>
+  <Connection>
+    <Name>FAKE</Name>
+    <UserName>fake-user-for-tests</UserName>
+    <Password>FAKE-PASSWORD-MUST-NEVER-BE-READ</Password>
+  </Connection>
+</NinjaTrader>

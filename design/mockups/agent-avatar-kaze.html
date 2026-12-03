@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaze Avatar</title>
+<!-- Mockup only. All data is fake. Kaze, the chosen agent avatar (D-037): an ORIGINAL chibi ninja drawn for this project.
+     No NinjaTrader logo, wordmark or exact brand colours, and no marks of any existing anime character. Red stays reserved
+     for ARMED (D-010). Earlier pages are kept in old-references/: agent-avatar.html, agent-avatar-ninja.html, agent-avatar-ninjas.html.
+     Idea: design/ideas/agent-avatar.md. Would ship as WPF Path geometry with storyboards. -->
+<style>
+:root{
+  color-scheme:dark;
+  --page:#0a0a0c; --ink:#0f0f12; --card:#17171b; --card2:#1d1d22; --line:#2a2a31; --line2:#34343c;
+  --text:#e6e6e6; --sub:#a0a0a8; --muted:#6e6e78; --red:#d1242c; --redfill:#c01f27;
+  --green:#3fb950; --amber:#e8a33d; --err:#f85149; --blue:#008cff; --cap:#1e1e1e;
+  --orange:#ff7a1a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:12px/1.45 "Segoe UI",system-ui,sans-serif}
+.page{max-width:920px;margin:0 auto;padding:18px 16px 44px}
+h1{font-size:18px;font-weight:600;margin:0;letter-spacing:.2px}
+h2{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase;font-weight:500;margin:24px 0 8px}
+.lead{color:var(--sub);margin:4px 0 16px;max-width:700px}
+.mono{font-family:Consolas,"Cascadia Mono",monospace}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+a{color:#7fb8ff}
+/* portrait */
+.hero{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;padding:14px;align-items:start}
+.stage{background:radial-gradient(circle at 50% 42%,#202028 0,#15151a 58%,var(--ink) 100%);border:1px solid var(--line);border-radius:8px;padding:6px}
+.stage svg{display:block;width:100%;height:auto}
+.legend{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.legend li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.legend .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2a2a31;color:var(--text);font:600 10.5px "Segoe UI",sans-serif;margin-top:1px}
+.legend b{color:var(--text);font-weight:600}
+.legend span.t{color:var(--sub)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.sw1{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:11px}
+.sw1 i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line2)}
+/* the fill, frame by frame */
+.fill{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;padding:14px;align-items:start}
+.fill .big{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.fill .big .stage{width:100%}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fr-card{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center}
+.fr-card svg{display:block;width:96px;height:auto}
+.fr-card .tm{font:600 10.5px Consolas,"Cascadia Mono",monospace;color:var(--muted)}
+.fr-card b{display:block;color:var(--text);font-weight:600;margin-top:1px}
+.fr-card span{color:var(--sub);font-size:11px;line-height:1.35}
+.small{color:var(--muted);font-size:11px;margin:10px 0 0}
+/* controls */
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0 10px}
+.lbl{color:var(--muted);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase}
+.sw{display:inline-flex;gap:8px;align-items:center}
+.sw button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw button.on{border-color:#e6e6e6}
+.btn{background:#232329;color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#4a4a54;background:#28282f}
+.opt{color:var(--sub);display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.cb{display:inline-block;width:13px;height:13px;border:1px solid #5a5a64;border-radius:3px;vertical-align:-2px;background:#1f1f24;position:relative}
+.cb.on{background:#3a3a44;border-color:#8a8a94}
+.cb.on::after{content:"";position:absolute;left:3.5px;top:.5px;width:4px;height:8px;border:solid #e6e6e6;border-width:0 2px 2px 0;transform:rotate(45deg)}
+button:focus-visible,.tile:focus-visible,.opt:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* moments */
+.tiles{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.tile{width:88px;background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 4px 7px;text-align:center;cursor:pointer}
+.tile:hover{border-color:#4a4a54}
+.tile.on{border-color:var(--blue)}
+.tile svg{display:block;margin:0 auto}
+.tile .t{font-size:11px;color:var(--text);margin-top:2px}
+.tile .w{font-size:10px;color:var(--muted);line-height:1.25;margin-top:1px}
+/* window preview (as design/mockups/bridge-window.html) */
+.frame{width:780px;max-width:100%;border:1px solid #3e3d42;background:var(--ink);margin:0 auto;overflow:hidden}
+.cap{height:30px;background:var(--cap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#ccc}
+.cap .wb{display:flex;gap:16px;color:#999;font-size:13px}
+.win{display:flex;flex-direction:column;padding:14px 14px 12px;gap:10px}
+.hdr{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.hdr .tag{color:var(--muted);font-size:11px;max-width:430px}
+.agent{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px 4px 4px;min-width:280px;max-width:340px}
+.agent .who{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.agent .who .nm{text-transform:none;letter-spacing:0}
+.agent .say{color:var(--text);font-size:11.5px;line-height:1.35;min-height:31px}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tl{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.tl .l{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.tl .v{font-size:15px;font-weight:600;margin-top:2px}
+.tl .s{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.g{background:var(--green)}.a{background:var(--amber)}.n{background:#55555e}
+.chip{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;line-height:17px;vertical-align:2px;margin-left:6px}
+.chip.armed{background:var(--redfill);color:#fff;border:1px solid var(--redfill);font-weight:600;letter-spacing:.4px}
+.chip.held{background:transparent;color:#f0c27a;border:1px solid rgba(232,163,61,.45);letter-spacing:.4px}
+.banner{border:1px solid rgba(232,163,61,.45);background:rgba(232,163,61,.10);color:#f0c27a;border-radius:6px;padding:7px 10px}
+.hidden{display:none!important}
+.log{font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;padding:4px 0;height:132px;overflow:hidden}
+.ln{display:grid;grid-template-columns:62px 58px minmax(0,1fr);gap:8px;padding:2px 10px}
+.ln .tm{color:var(--muted)}.ln .lv{font-size:10.5px}.ln .ms{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv.READ{color:var(--muted)}.lv.AGENT,.lv.PLAN{color:#fff}.lv.WARN{color:var(--amber)}
+.notes{max-width:780px;margin:14px auto 0;color:var(--sub);padding-left:18px}
+.notes li{margin:4px 0}
+/* motion (WPF: storyboards on the same properties). Every rule below the base lines runs only under its moment's class;
+   with "Still" or reduced motion the base state shows, and each base state is a complete picture of its moment. */
+.nj .ub2,.nj .eyes,.nj .pp,.nj .tails,.nj .spin,.nj .poof circle,.nj .whole,.nj .zz circle,.nj .glint,.nj .ctop,.nj .click,
+.nj .shadow,.nj .pop,.nj .tw,.nj .livebar,.nj .zh,.nj .seal,.nj .ring,.nj .bob,.nj .drop{transform-box:fill-box}
+.nj .shadow,.nj .spin,.nj .pop,.nj .tw,.nj .zh,.nj .seal,.nj .ring,.nj .glint{transform-origin:center}
+.nj .tails{transform-origin:0% 35%;animation:sway 2.8s ease-in-out infinite}
+.nj.t-wind .tails{animation:flutter .45s ease-in-out infinite}
+.nj.t-droop .tails{animation:sway 5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes flutter{0%,100%{transform:rotate(-2deg) scaleY(1)}50%{transform:rotate(2deg) scaleY(.82)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(.9px)}}
+@keyframes twinkle{0%,100%{transform:scale(.5);opacity:.3}50%{transform:scale(1.1);opacity:1}}
+.nj .glint{animation:twinkle 2.2s ease-in-out infinite}
+.nj .peek,.nj .wisp,.nj .ring{opacity:0}
+.nj .cursor{opacity:.6}
+.nj .livebar{transform-origin:50% 100%}
+.nj .ink{stroke-dasharray:1 1;stroke-dashoffset:0}
+.nj .zo{stroke-dasharray:1 1;stroke-dashoffset:0}
+.nj .bob{transform-origin:50% 100%}
+.nj .drop{transform-origin:50% 0%}
+/* Portrait: breathing and a blink. */
+.a-hero .eyes{transform-origin:center;animation:blink 5s infinite}
+.a-hero .ub2{animation:breathe 4s ease-in-out infinite}
+/* Armed: he breathes, slow and low, in his stance; the glint runs on the blade. */
+.a-armed .ub2{animation:ready 3.2s ease-in-out infinite}
+@keyframes ready{0%,100%{transform:none}50%{transform:translateY(1.1px)}}
+/* Idle: he floats while meditating, Zz rise, wisps of wind drift past, and now and then one lazy eye peeks. */
+.a-idle .whole{animation:float 4s ease-in-out infinite}
+.a-idle .shadow{animation:shadow 4s ease-in-out infinite}
+.a-idle .ub2{animation:breathe 4s ease-in-out infinite}
+.a-idle .zz circle{animation:zzrise 3s ease-out infinite backwards}
+.a-idle .zz circle:nth-child(2){animation-delay:1s}.a-idle .zz circle:nth-child(3){animation-delay:2s}
+.a-idle .wisp{animation:wisp 6s ease-in-out infinite backwards}.a-idle .wisp.w2{animation-delay:3s}
+.a-idle .peek{animation:peek 7s infinite}.a-idle .shut{animation:shut 7s infinite}
+@keyframes float{0%,100%{transform:none}50%{transform:translateY(-2.6px)}}
+@keyframes shadow{0%,100%{transform:none;opacity:.5}50%{transform:scale(.84);opacity:.3}}
+@keyframes zzrise{0%{transform:translate(-3px,5px);opacity:0}25%{opacity:1}100%{transform:translate(2px,-5px);opacity:0}}
+@keyframes wisp{0%{transform:translateX(-14px);opacity:0}20%{opacity:.8}60%{opacity:.5}80%,100%{transform:translateX(24px);opacity:0}}
+@keyframes peek{0%,72%{opacity:0}74%,88%{opacity:1}90%,100%{opacity:0}}
+@keyframes shut{0%,72%{opacity:1}74%,88%{opacity:0}90%,100%{opacity:1}}
+/* Reading: a cursor sweeps the tablet, the live bar ticks, a new bar appears, the trend line marches; eyes follow, head nods. */
+.a-read .eyes{transform-origin:center;animation:blink 5s infinite}
+.a-read .pp{animation:scan 1.2s ease-in-out infinite alternate}
+.a-read .head{transform-box:view-box;transform-origin:60px 64px;animation:nod 3.4s ease-in-out infinite}
+.a-read .cursor{animation:cursor 2.4s linear infinite}
+.a-read .livebar{animation:live 1.2s ease-in-out infinite alternate}
+.a-read .newbar{animation:newbar 2.4s linear infinite}
+.a-read .trend{animation:march 1s linear infinite}
+@keyframes scan{from{transform:translateX(-1.4px)}to{transform:translateX(1.4px)}}
+@keyframes nod{0%,100%{transform:none}50%{transform:rotate(2deg)}}
+@keyframes cursor{0%{transform:translateX(-13px);opacity:0}10%,90%{opacity:.9}100%{transform:translateX(13px);opacity:0}}
+@keyframes live{from{transform:scaleY(.7)}to{transform:scaleY(1.25)}}
+@keyframes newbar{0%,68%{opacity:0}72%,100%{opacity:1}}
+@keyframes march{to{stroke-dashoffset:-2.8}}
+/* Working: the shuriken spins fast while a zone draws itself behind him: outline, fill, then the handles. */
+.a-work .spin{animation:spin .55s linear infinite}
+.a-work .zone{animation:zone 3s linear infinite}
+.a-work .zo{animation:zdraw 3s ease-in-out infinite}
+.a-work .zf{animation:zfill 3s ease-in-out infinite}
+.a-work .zh{animation:zh 3s ease-out infinite}
+.a-work .eyes{transform-origin:center;animation:blink 4s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes zone{0%,86%{opacity:1}100%{opacity:0}}
+@keyframes zdraw{0%{stroke-dashoffset:1}40%,100%{stroke-dashoffset:0}}
+@keyframes zfill{0%,38%{opacity:0}50%,100%{opacity:1}}
+@keyframes zh{0%,45%{opacity:0;transform:scale(.2)}55%,100%{opacity:1;transform:none}}
+/* Done: the check pops in, two little hops, a wave, smoke puffs and sparkles. */
+.a-done .pop{animation:pop 2.4s ease-out infinite}
+.a-done .whole{animation:hops 2.4s ease-in-out infinite}
+.a-done .armR{transform-box:view-box;transform-origin:75px 70px;animation:wave .6s ease-in-out infinite alternate}
+.a-done .poof circle{animation:poof 1.8s ease-out infinite}
+.a-done .tw{animation:twinkle 1.6s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(0);opacity:0}12%{transform:scale(1.3);opacity:1}20%,100%{transform:none;opacity:1}}
+@keyframes hops{0%,30%,100%{transform:none}8%{transform:translateY(-3px)}16%{transform:none}22%{transform:translateY(-1.5px)}}
+@keyframes wave{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes poof{0%{transform:scale(.5);opacity:.95}75%{transform:scale(1.25);opacity:0}100%{opacity:0}}
+/* Plan drafted: he writes three lines on the scroll, stamps the seal (a ring spreads) and offers it with a small bow,
+   while a risk/reward box for the short draws itself behind him: entry line, risk up, reward down, then 1R / 2R. */
+.a-draft .eyes{transform-origin:center;animation:blink 5s infinite}
+.a-draft .ink{animation:ink 4s linear infinite backwards}.a-draft .ink.i2{animation-delay:.3s}.a-draft .ink.i3{animation-delay:.6s}
+.a-draft .seal{animation:seal 4s ease-out infinite}
+.a-draft .ring{animation:ring 4s ease-out infinite}
+.a-draft .ub2{animation:offer 4s ease-in-out infinite}
+@keyframes ink{0%,4%{stroke-dashoffset:1;opacity:1}24%,88%{stroke-dashoffset:0;opacity:1}95%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes seal{0%,42%{transform:scale(0);opacity:0}48%{transform:scale(1.5);opacity:1}54%,90%{transform:none;opacity:1}96%,100%{transform:none;opacity:0}}
+@keyframes ring{0%,47%{transform:scale(.6);opacity:0}49%{opacity:.9}64%,100%{transform:scale(2.6);opacity:0}}
+@keyframes offer{0%,42%,100%{transform:none}50%{transform:translateY(1px)}58%{transform:translateY(-.6px)}}
+.nj .rrRisk,.nj .rrGain{transform-box:fill-box}
+.nj .rrRisk{transform-origin:50% 100%}.nj .rrGain{transform-origin:50% 0%}
+.nj .rrEntry{stroke-dasharray:1 1;stroke-dashoffset:0}
+.a-draft .rr{animation:rr 4s linear infinite}
+.a-draft .rrEntry{animation:rrEntry 4s ease-out infinite}
+.a-draft .rrRisk{animation:rrRisk 4s ease-out infinite}
+.a-draft .rrGain{animation:rrGain 4s ease-out infinite}
+.a-draft .rrT{animation:rrT 4s linear infinite}
+@keyframes rr{0%,90%{opacity:1}100%{opacity:0}}
+@keyframes rrEntry{0%{stroke-dashoffset:1}10%,100%{stroke-dashoffset:0}}
+@keyframes rrRisk{0%,10%{transform:scaleY(0)}22%,100%{transform:none}}
+@keyframes rrGain{0%,22%{transform:scaleY(0)}40%,100%{transform:none}}
+@keyframes rrT{0%,40%{opacity:0}46%,100%{opacity:1}}
+/* Refused: he leans, puzzled, scratching his head; the "?" bobs (amber: a real warning). */
+.a-refused .eyes{transform-origin:center;animation:blink 4s infinite}
+.a-refused .ub2{transform-box:view-box;transform-origin:60px 92px;animation:tilt 3.2s ease-in-out infinite}
+.a-refused .armR{animation:scratch .26s ease-in-out infinite alternate}
+.a-refused .scr{animation:scr .52s linear infinite}
+.a-refused .bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:none}35%,70%{transform:rotate(-4deg)}}
+@keyframes scratch{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
+@keyframes scr{0%,49%{opacity:1}50%,100%{opacity:.25}}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-2px) rotate(8deg)}}
+/* Worried: he trembles, eyes dart, the sweat drop runs, he jabs at the banner, and the signal flickers out. */
+.a-worried .ub2{animation:shake 2.6s infinite}
+.a-worried .pp{animation:dart .9s steps(1,end) infinite}
+.a-worried .drop{animation:drip 2.2s ease-in infinite}
+.a-worried .armL{animation:jab .7s ease-in-out infinite}
+.a-worried .sig2{animation:sig 1.4s steps(1,end) infinite}.a-worried .sig3{animation:sig 1.4s steps(1,end) .35s infinite}
+@keyframes shake{0%,24%,100%{transform:translateX(0)}4%,12%,20%{transform:translateX(-1.1px)}8%,16%{transform:translateX(1.1px)}}
+@keyframes dart{0%,100%{transform:translateX(-1.2px)}50%{transform:translateX(1.2px)}}
+@keyframes drip{0%{transform:translateY(-2px) scale(.6);opacity:0}15%{transform:none;opacity:1}60%{transform:translateY(3px);opacity:1}85%,100%{transform:translateY(9px);opacity:0}}
+@keyframes jab{0%,100%{transform:none}50%{transform:translate(-1.4px,1px)}}
+@keyframes sig{0%,49%{opacity:1}50%,100%{opacity:.12}}
+/* Fill: slash, hold, sheathe (click), then the candle splits. One pass is 3.2 s. The still frame is the end of the hold:
+   blade raised, candle already cut. */
+.nj .fb,.nj .click,.nj .cutglint,.nj .cutflash,.nj .flash,.nj .speed,.nj .spark{opacity:0}
+.nj .trail{opacity:.5}
+.nj .sk{stroke-dasharray:1 1;stroke-dashoffset:0}
+.nj .cutflash{transform-box:fill-box;transform-origin:0% 100%}
+.nj .ctop{transform-origin:50% 100%;transform:translate(-3px,1.3px) rotate(-5deg)}
+.nj .click{transform-origin:center}
+.a-slash .scene{animation:jolt 3.2s linear infinite}
+.a-slash .flash{animation:flash 3.2s ease-out infinite}
+.a-slash .trail{animation:trail 3.2s linear infinite}
+.a-slash .sk{animation:draw 3.2s linear infinite}
+.a-slash .cutflash{animation:cutflash 3.2s linear infinite}
+.a-slash .speed{animation:speed 3.2s ease-out infinite}
+.a-slash .spark{animation:spark 3.2s ease-out infinite}
+.a-slash .fa{animation:fa 3.2s linear infinite}
+.a-slash .fb{animation:fb 3.2s linear infinite}
+.a-slash .click{animation:click 3.2s ease-out infinite}
+.a-slash .cutglint{animation:cutglint 3.2s linear infinite}
+.a-slash .ctop{animation:ctop 3.2s ease-in infinite}
+@keyframes jolt{0%,6%,100%{transform:none}1.5%{transform:translate(-1.8px,1.2px)}3%{transform:translate(1.6px,-1px)}4.5%{transform:translate(-.9px,.6px)}}
+@keyframes flash{0%{opacity:0}1.2%{opacity:.42}9%,100%{opacity:0}}
+@keyframes trail{0%,10%{opacity:1}32%,100%{opacity:0}}
+@keyframes draw{0%{stroke-dashoffset:1}6%,100%{stroke-dashoffset:0}}
+@keyframes cutflash{0%{transform:scaleX(0);opacity:1}3%{transform:scaleX(1);opacity:1}14%{opacity:1}26%,100%{transform:scaleX(1);opacity:0}}
+@keyframes speed{0%{opacity:0;transform:translateX(10px)}3%{opacity:.85}22%,100%{opacity:0;transform:translateX(-8px)}}
+@keyframes spark{0%,47%{opacity:0;transform:none}49%{opacity:1}68%,100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@keyframes fa{0%,40%{opacity:1}41%,100%{opacity:0}}
+@keyframes fb{0%,40%{opacity:0}41%,100%{opacity:1}}
+@keyframes click{0%,40%{opacity:0;transform:scale(.3)}44%{opacity:1;transform:scale(1.25)}56%,100%{opacity:0;transform:scale(.5)}}
+@keyframes cutglint{0%,43%{opacity:0}46%{opacity:1}57%,100%{opacity:0}}
+@keyframes ctop{0%,47%{transform:none;opacity:1}60%{transform:translate(-4px,1.7px) rotate(-6deg);opacity:1}76%{transform:translate(-5px,19px) rotate(-22deg);opacity:0}93%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+body.still .nj *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.nj *{animation:none!important}}
+/* storyboard frames: fixed states, no motion */
+.fr *{animation:none!important}
+.fr1 .trail,.fr1 .cutflash,.fr1 .speed{opacity:1}.fr2 .trail,.fr3 .trail,.fr4 .trail{opacity:0}
+.fr4 .spark{opacity:1;transform:translate(calc(var(--dx) * .6),calc(var(--dy) * .6))}
+.fr1 .ctop,.fr2 .ctop,.fr3 .ctop{transform:none}
+.fr3 .fa,.fr4 .fa{opacity:0}.fr3 .fb,.fr4 .fb{opacity:1}
+.fr3 .click,.fr3 .cutglint{opacity:1}
+.fr4 .ctop{transform:translate(-4px,10px) rotate(-14deg);opacity:.9}
+@media (max-width:760px){.hero,.fill{grid-template-columns:1fr}.hero .stage,.fill .big{max-width:340px;margin:0 auto;width:100%}}
+@media (max-width:640px){.tiles3,.frames{grid-template-columns:1fr}.hdr{flex-direction:column}.agent{max-width:none;width:100%;min-width:0}.tile{width:calc(33.3% - 4px)}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Kaze</h1>
+  <p class="lead">The chosen agent avatar (N2, D-037). <span class="mono">Kaze</span> means "wind". New in this version: when
+    you <b>arm</b> a plan he draws his sword and holds a ready stance, and on a <b>fill</b> he slashes, sheathes the sword,
+    and the candle behind him splits in two. Earlier pages are kept: <a id="basicLink" href="old-references/agent-avatar.html">the basic
+    set</a>, <a id="kageLink" href="old-references/agent-avatar-ninja.html">Kage</a> and <a id="pairLink" href="old-references/agent-avatar-ninjas.html">the
+    Kage and Kaze comparison</a>. All data on this page is fake.</p>
+
+  <div class="card hero">
+    <div class="stage" id="hero"></div>
+    <div>
+      <ol class="legend" id="legend"></ol>
+      <div class="swatches" id="palette"></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <span class="lbl">Client colour</span>
+    <div class="sw" id="acc"></div>
+    <button class="btn" id="play">Play a session</button>
+    <span class="opt" id="optStill" role="checkbox" aria-checked="false" tabindex="0"><span class="cb" id="cbStill"></span>Still (as when minimized)</span>
+  </div>
+
+  <h2>The fill, frame by frame</h2>
+  <div class="card fill">
+    <div class="big">
+      <div class="stage" id="fillBig"></div>
+      <button class="btn" id="replay">Replay the slash</button>
+    </div>
+    <div>
+      <div class="frames" id="frames"></div>
+      <p class="small">One pass is 3.2 s. In the window it plays once per fill; here it loops. With "Still" (or reduced
+        motion) he shows the end of the hold: blade raised, candle already cut.</p>
+    </div>
+  </div>
+
+  <h2>The nine moments (click one to show it in the window)</h2>
+  <div class="card"><div class="tiles" id="grid"></div></div>
+
+  <h2>In the window</h2>
+  <div class="frame">
+    <div class="cap"><span>NT8 Agent Bridge&nbsp;&nbsp;&nbsp;v0.1.0</span><span class="wb"><span>&#8212;</span><span>&#9633;</span><span>&#10005;</span></span></div>
+    <div class="win">
+      <div class="hdr">
+        <div>
+          <h1 style="font-size:16px">Agent Bridge</h1>
+          <div class="tag">Lets an AI agent read your charts, draw, change settings and draft plans. It never places, changes or cancels an order. Plans run only after you arm them here.</div>
+        </div>
+        <div class="agent">
+          <span id="winAv"></span>
+          <div>
+            <div class="who"><span class="dot g"></span>Kaze &middot; via <span class="nm">claude-code</span></div>
+            <div class="say" id="say"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:10px">
+        <div class="tiles3">
+          <div class="tl"><div class="l"><span class="dot g"></span>Agent</div><div class="v">Connected</div><div class="s" id="lastCall">MCP server &middot; last call 4 s ago</div></div>
+          <div class="tl"><div class="l"><span class="dot g" id="dData"></span>Charts</div><div class="v">3 of 4 ready</div><div class="s">MNQ 12-26 &middot; 5 Minute has no helper</div></div>
+          <div class="tl"><div class="l"><span class="dot n" id="dPlans"></span>Plans</div><div class="v" id="vPlans">No open plans</div><div class="s">Sim only &middot; ceiling 1 contract</div></div>
+        </div>
+        <div class="banner hidden" id="banner">Data connection lost at 10:41:07. 1 plan is on hold and will not trigger. Once the connection is back, open its card and click Continue (or Disarm).</div>
+      </div>
+      <div class="card"><div class="log" id="log"></div></div>
+    </div>
+  </div>
+
+  <ul class="notes">
+    <li><b>The sword shows state, it never acts.</b> Kaze draws it only after <i>you</i> arm a plan (Armed), and slashes
+      only when that plan fills (Fill). The agent still never arms, places, changes or cancels anything (D-001); the
+      animation is a picture of what the engine already did.</li>
+    <li><b>Red stays reserved for ARMED</b> (D-010, confirmed by the owner). There is no red client colour: Rose is the
+      closest. Gold was left out because it would look like the amber of warnings. The slash is white with a glow
+      in the client colour, never red; amber appears only with a real warning (the "?" and the sweat drop).</li>
+    <li><b>Every moment moves now:</b> idle, he floats while meditating, Zz rise, wisps of wind drift by and one lazy eye
+      sometimes peeks; reading, a cursor sweeps the tablet, the live bar ticks and a new bar appears; working, a zone draws
+      itself behind him while the shuriken spins; done, the check pops in, two small hops, a wave and sparkles; plan
+      drafted, he writes on the scroll, stamps the seal and offers it while a risk/reward box for the short draws itself
+      behind him (risk in neutral grey, reward in green, 1R / 2R); armed, he breathes in his stance; refused, he leans and scratches his head under a
+      bobbing "?"; worried, he trembles, eyes dart, the sweat drop runs and the signal flickers out. With "Still" each
+      moment shows one complete frame.</li>
+    <li><b>The candle:</b> a neutral grey price candle, neither up nor down, so a fill never looks like a win or a loss.</li>
+    <li><b>Original:</b> Kaze borrows a chibi anime <i>style</i>, not a character: no silver hair, no headband slanted over
+      one eye, no green flak vest, no book, no village symbol, no special eye or scar. No NinjaTrader logo, wordmark or exact
+      brand colours (CLAUDE.md RULE 1 and RULE 4).</li>
+    <li><b>WPF:</b> every part is an ellipse, a rounded rectangle or a short path; the fill is one storyboard on opacity,
+      a dash offset (under an opacity mask for the crescent) and a few translates/rotates (DESIGN §6). Status: chosen (D-037); built after G5, when all five phases work (BUILD-PLAN T-100, T-101).</li>
+  </ul>
+</div>
+
+<script>
+const ACCENTS = [["#ff7a1a","Orange (default)"],["#ff5c8a","Rose"],["#9d8cff","Violet"],["#3fb6b2","Teal"],["#8aa4c8","Slate"]];
+const K = { night:"#1a1a20", rim:"#4b4b57", deep:"#0c0c0f", skin:"#f0d0ae", skinShade:"#d6ab84", steel:"#b9bbc4",
+  steelDark:"#767883", eye:"#fbfbfd", eyeLine:"#c89f7a", pupil:"#1b130c", rod:"#6d5238", paper:"#ece2cb", ink:"#a8997a",
+  smoke:"#3b3b45", grey:"#8a8a94", ok:"#3fb950", warn:"#e8a33d", text:"#e6e6e6",
+  mask:"#262b3b", maskRim:"#3b4254", maskFold:"#1c2130", crease:"#5f6985",
+  suit:"#1d2130", suitRim:"#434a5e", fold:"#2a3042", hand:"#171b25", boot:"#262b38", brow:"#18181e", guard:"#9ea2ad",
+  vest:"#3a404e", vestDark:"#30353f", vestLine:"#4f5668", hair:"#2a2e3a", hairRim:"#555c72", hairLine:"#3d4354",
+  candle:"#c7cad3", candleLine:"#7d8190" };
+
+const MOODS = {
+  idle:    {t:"Idle", w:"meditating between calls", pose:"sit", eyes:"closed", peek:true, brows:"calm", mouth:"calm", tails:"droop", prop:"zz", anim:"idle",
+            say:"Meditating. Ask me when you need me."},
+  reading: {t:"Reading", w:"bars, indicators, screenshot", pose:"stand", eyes:"open", dx:1.4, dy:1.2, brows:"calm", mouth:"flat", tails:"flow", prop:"tablet", anim:"read",
+            say:"Reading MNQ 12-26 · 1 Minute: the last 200 bars.", log:["READ","get_bars  c1  MNQ 12-26 1 Minute  200 bars"]},
+  working: {t:"Working", w:"draws, sets a parameter", pose:"stand", eyes:"narrow", brows:"focus", mouth:"flat", tails:"wind", prop:"shuriken", anim:"work",
+            say:"Drawing a zone on MNQ 12-26 · 5 Minute…", log:["AGENT","draw_zone  c2  20150.00 – 20140.00"]},
+  done:    {t:"Done", w:"the change went through", pose:"stand", eyes:"happy", brows:"up", mouth:"smile", tails:"flow", prop:"poof", badge:"check", anim:"done",
+            say:"Done: zone AB_Z_0012 is on the chart.", log:["AGENT","draw_zone  AB_Z_0012 created"]},
+  draft:   {t:"Plan drafted", w:"hands you the scroll", pose:"stand", eyes:"open", brows:"calm", mouth:"smile", tails:"flow", prop:"scroll", anim:"draft",
+            say:"Plan p_0003 is a draft. Review it in the Plans tab; only you can arm it.", log:["AGENT","draft_plan  p_0003  rev 1  short, Sim101"]},
+  armed:   {t:"Armed", w:"sword drawn, ready to strike", pose:"crouch", eyes:"narrow", dx:1.8, brows:"focus", mouth:"flat", tails:"wind", prop:"bladeGlint", anim:"armed",
+            say:"Watching the setup for p_0003 with you. The engine checks every condition.", log:["PLAN","p_0003 ARMED by you  (Sim101)"]},
+  fill:    {t:"Fill (Sim)", w:"the slash, then the cut", pose:"crouch", tails:"wind", anim:"slash",
+            say:"p_0003 filled on Sim101: short 1, stop working at 20151.00.", log:["PLAN","p_0003 filled  short 1 @ 20138.25  stop 20151.00 working"]},
+  refused: {t:"Refused", w:"a WARN or ERROR answer", pose:"stand", eyes:"puzzled", brows:"raised", mouth:"wavy", tails:"flow", prop:"scratch", badge:"q", anim:"refused",
+            say:"Refused: INDICATOR_CHANGED (the EMA moved). Reading the chart again.", log:["WARN","set_indicator_parameter  409 INDICATOR_CHANGED"]},
+  worried: {t:"Worried", w:"connection lost, plan on hold", pose:"stand", eyes:"open", dy:.6, brows:"sad", mouth:"wavy", tails:"droop", prop:"drop", badge:"signal", anim:"worried",
+            say:"Data dropped at 10:41:07. p_0003 is on hold: see the banner.", log:["WARN","Data connection lost  10:41:07  p_0003 held"]},
+  hero:    {pose:"stand", eyes:"open", brows:"calm", mouth:"smile", tails:"flow", prop:"", anim:"hero"}
+};
+/* The fill's two figures: the follow-through after the slash, then sheathed. */
+const STRIKE = {pose:"crouch", eyes:"narrow", brows:"focus", mouth:"flat", tails:"wind", prop:""};
+const SHEATHED = {pose:"stand", eyes:"closed", brows:"calm", mouth:"smile", tails:"wind", prop:""};
+const ORDER = ["idle","reading","working","done","draft","armed","fill","refused","worried"];
+const PLAY = ["idle","reading","working","done","draft","armed","worried","armed","fill","refused","idle"];
+const DY = {stand:0, sit:7, crouch:9};
+/* Arms: [elbow control x, y, hand x, y] from the shoulders L(45,70) R(75,70), in upper-body coordinates. */
+const ARMS = {
+  hero:{L:[37,80,42,87],R:[89,65,85.5,52]},      idle:{L:[35,81,42,91],R:[85,81,78,91]},
+  reading:{L:[38,81,46,79.5],R:[82,81,74,79.5]}, working:{L:[37,79,43.5,86],R:[88,64,87,50]},
+  done:{L:[37,79,42.5,86.5],R:[89,66,85,53.5]},  draft:{L:[36,79,37.7,81],R:[84,79,82.3,81]},
+  refused:{L:[37,79,42.5,86.5],R:[93,52,84.5,32.5]}, worried:{L:[34,86,25,95],R:[73,82,66,77],point:[-5.5,4.2]},
+  sides:{L:[37,80,42,87],R:[83,80,78,87]}
+};
+/* Drawn sword: guard position, angle in degrees, blade length. Hands grip the handle at u = -4 and -10.5. */
+const READY = {g:[50,80], deg:-32, len:44};        // Armed: both hands at the left hip, blade up across the body
+const RAISED = {g:[93.4,52.2], deg:-70, len:44};   // Fill: the blade high after an upward slash
+const f = n => +n.toFixed(2);
+function grip(s, u) { const a = s.deg * Math.PI / 180; return [f(s.g[0] + u * Math.cos(a)), f(s.g[1] + u * Math.sin(a))]; }
+ARMS.armed = {L:[34, 80, ...grip(READY, -10.5)], R:[62, 86, ...grip(READY, -4)]};
+ARMS.strike = {L:[34, 84, 28, 94], R:[90, 71, ...grip(RAISED, -4)]};
+
+let acc = ACCENTS[0][0], winMood = "idle", timer = null, still = false;
+const LOG = [["14:29:00", "READ", "bridge_status  ok  (client claude-code)"]];
+
+function star(cx, cy, r, cls) {
+  let p = "";
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI / 4 * i - Math.PI / 2, rr = i % 2 === 0 ? r : r * 0.32;
+    p += (i ? "L" : "M") + f(cx + rr * Math.cos(a)) + " " + f(cy + rr * Math.sin(a)) + " ";
+  }
+  return `<g class="${cls || ""}"><path d="${p}Z" fill="${K.steel}" stroke="${K.steelDark}" stroke-width=".6"/><circle cx="${cx}" cy="${cy}" r="${f(r * .17)}" fill="${K.deep}"/></g>`;
+}
+function sparkle(cx, cy, r, cls, style) {
+  const s = r * .22;
+  return `<path class="${cls}"${style ? ` style="${style}"` : ""} d="M${cx} ${f(cy - r)} L${f(cx + s)} ${f(cy - s)} L${f(cx + r)} ${cy} L${f(cx + s)} ${f(cy + s)} L${cx} ${f(cy + r)} L${f(cx - s)} ${f(cy + s)} L${f(cx - r)} ${cy} L${f(cx - s)} ${f(cy - s)} Z" fill="#fff"/>`;
+}
+function thick(d, w) {
+  return `<path d="${d}" fill="none" stroke="${K.suitRim}" stroke-width="${w + 1.8}" stroke-linecap="round" stroke-linejoin="round"/>` +
+         `<path d="${d}" fill="none" stroke="${K.suit}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function foot(x, y) {
+  return `<path d="M${x - 6.5} ${y - 3} h13 v3.2 q0 2.3 -2.3 2.3 h-8.4 q-2.3 0 -2.3 -2.3 z" fill="${K.boot}" stroke="${K.suitRim}" stroke-width=".8"/>`;
+}
+/* Shin wrap: the lower part of a shin segment (knee → ankle), in white with two cross lines. */
+function shinWrap(x1, y1, x2, y2, w) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  const a = [x1 + (x2 - x1) * .35, y1 + (y2 - y1) * .35], b = [x2 + ux * 2.5, y2 + uy * 2.5], px = -uy * w / 2, py = ux * w / 2;
+  let s = `<path d="M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}" stroke="#dcdde3" stroke-width="${w}"/>`;
+  [.3, .64].forEach(t => {
+    const cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t;
+    s += `<path d="M${f(cx - px - ux)} ${f(cy - py - uy)} L${f(cx + px + ux)} ${f(cy + py + uy)}" stroke="#9fa3b0" stroke-width=".7"/>`;
+  });
+  return s;
+}
+function legs(pose) {
+  switch (pose) {
+    case "sit": return `<path d="M33 97 Q60 87 87 97 Q90 105 81 107.5 Q60 111 39 107.5 Q30 105 33 97 Z" fill="${K.suit}" stroke="${K.suitRim}" stroke-width="1.1"/>` +
+      `<path d="M42 101 Q60 95 78 103" fill="none" stroke="${K.fold}" stroke-width="1.4"/>` + foot(38, 106) + foot(82, 106);
+    case "crouch": return thick("M51 97 L39 100.5 L45 104.5", 9.5) + thick("M69 97 L81 99.5 L75 104.5", 9.5) +
+      shinWrap(39, 100.5, 45, 104.5, 9) + shinWrap(81, 99.5, 75, 104.5, 9) + foot(46, 107.5) + foot(74, 107.5);
+    default: return thick("M52.5 88 L52.5 101", 10) + thick("M67.5 88 L67.5 101", 10) +
+      shinWrap(52.5, 88, 52.5, 101, 9.6) + shinWrap(67.5, 88, 67.5, 101, 9.6) + foot(52, 107.5) + foot(68, 107.5);
+  }
+}
+function torso() {
+  return `<path d="M41 74 Q41 66 49 64.5 L71 64.5 Q79 66 79 74 L77.5 90 Q60 94.5 42.5 90 Z" fill="${K.suit}" stroke="${K.suitRim}" stroke-width="1.2"/>` +
+    `<path d="M42.8 73.5 Q43 66.8 49.8 65.3 L70.2 65.3 Q77 66.8 77.2 73.5 L76.3 87 Q60 90.5 43.7 87 Z" fill="${K.vest}" stroke="${K.vestLine}" stroke-width=".7"/>` +
+    [46, 65.4].map(x => `<rect x="${x}" y="71" width="8.6" height="7.4" rx="1.1" fill="${K.vestDark}" stroke="${K.vestLine}" stroke-width=".6"/>` +
+      `<path d="M${x} 73.3 H${f(x + 8.6)}" stroke="${K.vestLine}" stroke-width=".7"/><circle cx="${f(x + 4.3)}" cy="74.4" r=".6" fill="${K.steel}"/>`).join("") +
+    `<path d="M58.4 66 V88.5 M61.6 66 V88.5" stroke="${acc}" stroke-width=".85"/>` +
+    `<path d="M60 66 V89" stroke="#1d212b" stroke-width="1.8"/><path d="M60 66 V89" stroke="#7a8192" stroke-width=".7" stroke-dasharray=".7 .7"/>` +
+    `<rect x="58.9" y="69" width="2.2" height="3.4" rx=".7" fill="${K.steel}"/>` +
+    `<path d="M42.2 84.2 Q60 88.6 77.8 84.2 L77.5 89.6 Q60 94 42.5 89.6 Z" fill="#101218" stroke="${K.suitRim}" stroke-width=".6"/>` +
+    `<rect x="57.2" y="86.9" width="5.6" height="4.4" rx=".8" fill="none" stroke="${K.steel}" stroke-width="1.1"/>` +
+    `<rect x="68" y="86.2" width="8" height="7.6" rx="1.6" fill="#2b303d" stroke="${K.vestLine}" stroke-width=".7"/>` +
+    `<path d="M68 89.2 Q72 91 76 89.2" fill="none" stroke="#1a1d26" stroke-width="1"/><circle cx="72" cy="90.1" r=".7" fill="${K.steel}"/>`;
+}
+function eye(kind, cx, cy, dx, dy) {
+  switch (kind) {
+    case "closed": return `<path d="M${cx - 4} ${f(cy - .5)} Q${cx} ${f(cy + 3)} ${cx + 4} ${f(cy - .5)}" fill="none" stroke="${K.pupil}" stroke-width="1.6" stroke-linecap="round"/>`;
+    case "happy": return `<path d="M${cx - 4} ${f(cy + 1.6)} Q${cx} ${f(cy - 3.6)} ${cx + 4} ${f(cy + 1.6)}" fill="none" stroke="${K.pupil}" stroke-width="1.7" stroke-linecap="round"/>`;
+    case "narrow": return `<ellipse cx="${cx}" cy="${f(cy + .6)}" rx="4.4" ry="2.1" fill="${K.eye}" stroke="${K.eyeLine}" stroke-width=".5"/>` +
+      `<ellipse cx="${f(cx + dx)}" cy="${f(cy + .6)}" rx="2.1" ry="1.9" fill="${K.pupil}"/><path d="M${f(cx - 4.8)} ${f(cy - 1.2)} L${f(cx + 4.8)} ${f(cy - 1.2)}" stroke="${K.skinShade}" stroke-width="1.1"/>`;
+    case "wide": return `<ellipse cx="${cx}" cy="${cy}" rx="5" ry="5.3" fill="${K.eye}" stroke="${K.eyeLine}" stroke-width=".5"/><circle cx="${f(cx + dx)}" cy="${f(cy + dy)}" r="1.9" fill="${K.pupil}"/>`;
+    default: { // lazy half-lids
+      const py = cy + 1 + dy * .4;
+      return `<ellipse cx="${cx}" cy="${f(cy + .3)}" rx="4.4" ry="4.3" fill="${K.eye}" stroke="${K.eyeLine}" stroke-width=".5"/>` +
+        `<g class="pp"><circle cx="${f(cx + dx)}" cy="${f(py)}" r="2.5" fill="${K.pupil}"/><circle cx="${f(cx + dx + .9)}" cy="${f(py - .8)}" r=".8" fill="#fff"/></g>` +
+        `<path d="M${f(cx - 5)} ${f(cy - 4.8)} H${f(cx + 5)} V${f(cy + .2)} Q${cx} ${f(cy - 1.3)} ${f(cx - 5)} ${f(cy + .2)} Z" fill="${K.skin}"/>` +
+        `<path d="M${f(cx - 4.9)} ${f(cy + .1)} Q${cx} ${f(cy - 1.4)} ${f(cx + 4.9)} ${f(cy + .1)}" fill="none" stroke="${K.pupil}" stroke-width="1.5" stroke-linecap="round"/>`;
+    }
+  }
+}
+const BROWS = {
+  calm:["M46.8 37.6 Q51 36.4 55.2 37.6","M64.8 37.6 Q69 36.4 73.2 37.6"], focus:["M46.8 36.3 L55.2 38.4","M64.8 38.4 L73.2 36.3"],
+  up:["M46.8 36.4 Q51 34.8 55.2 36.4","M64.8 36.4 Q69 34.8 73.2 36.4"], sad:["M46.8 38.4 L55.2 36.3","M64.8 36.3 L73.2 38.4"],
+  raised:["M46.8 37.6 Q51 36.4 55.2 37.6","M64.8 36.2 Q69 34.6 73.2 36.4"]
+};
+function mouth(kind) {
+  if (kind === "o") return `<ellipse cx="60" cy="59.3" rx="1.9" ry="2.2" fill="none" stroke="${K.crease}" stroke-width="1.3"/>`;
+  const d = {flat:"M56.5 59 L63.5 59", smile:"M55.5 58 Q60 61.6 64.5 58", wavy:"M55 59 Q57.5 57.2 60 59 Q62.5 60.8 65 59"}[kind] || "M56 59 L64 59";
+  return `<path d="${d}" fill="none" stroke="${K.crease}" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+const TAILS = {
+  flow:["M90 31 C97 28.5 103 33.5 111 30 L111.5 33.5 C104 37.5 97 33 90.2 34.8 Z","M89.8 34 C95.5 37.5 100 42.5 106.5 43 L105.2 46 C98.5 44.5 94 39.5 89.2 36.5 Z"],
+  wind:["M90 31 C98 30 105 31.5 113 29.5 L113.5 33 C105 35 98 33.5 90.2 34.8 Z","M89.8 34 C97 35.5 104 37.5 111 36.5 L110.8 40 C103 40.5 96.5 38.5 89.2 36.5 Z"],
+  droop:["M90 31 C94 34 95 41 93 48 L90.4 47.4 C92 41 91 36.5 89.4 34.2 Z","M89.6 34.4 C91 39 90 45 87.5 50 L85.2 48.8 C87.4 44.5 88.2 39.5 88.6 36.4 Z"]
+};
+function head(m) {
+  const k = m.eyes, L = k === "puzzled" ? "open" : k, R = k === "puzzled" ? "narrow" : k, dx = m.dx || 0, dy = m.dy || 0;
+  const ear = (x, s) => `<ellipse cx="${x}" cy="46.6" rx="2.8" ry="3.9" fill="${K.skin}" stroke="${K.skinShade}" stroke-width=".6"/>` +
+    `<path d="M${f(x + s)} 44.8 q${f(s * .9)} 1.8 0 3.6" fill="none" stroke="${K.skinShade}" stroke-width=".7"/>`;
+  return `<g class="head">` +
+    `<rect x="53" y="58" width="14" height="11" fill="${K.mask}"/>` + ear(37.6, -1) + ear(82.4, 1) +
+    `<ellipse cx="60" cy="44" rx="22.5" ry="20.5" fill="${K.skin}"/>` +
+    `<path d="M40.5 36.8 Q60 30.2 79.5 36.8" fill="none" stroke="${K.skinShade}" stroke-width="1.8" opacity=".7"/>` +
+    `<g class="eyes">${eye(L, 51.5, 44.2, dx, dy)}` + (m.peek
+      ? `<g class="shut">${eye(R, 68.5, 44.2, dx, dy)}</g><g class="peek">${eye("open", 68.5, 44.2, -1, 0)}</g>`
+      : eye(R, 68.5, 44.2, dx, dy)) + `</g>` +
+    `<g transform="translate(0 .8)">` + (BROWS[m.brows] || BROWS.calm).map(d => `<path d="${d}" fill="none" stroke="${K.brow}" stroke-width="1.8" stroke-linecap="round"/>`).join("") + `</g>` +
+    // mask pulled up over the nose: cloth, nose ridge, cheek folds, mouth crease
+    `<path d="M37.65 48.4 Q49 50.6 55.5 49.8 Q60 46.4 64.5 49.8 Q71 50.6 82.35 48.4 A22.9 20.9 0 0 1 37.65 48.4 Z" fill="${K.mask}" stroke="${K.maskRim}" stroke-width=".8" stroke-linejoin="round"/>` +
+    `<path d="M58 51.2 Q60 48.6 62 51.2" fill="none" stroke="#48506a" stroke-width="1.1" stroke-linecap="round"/>` +
+    `<path d="M61.7 51.5 Q62.9 52.7 62 53.7" fill="none" stroke="${K.maskFold}" stroke-width=".9" stroke-linecap="round"/>` +
+    `<path d="M41.5 53.5 Q43.8 57.6 47.6 60.2" fill="none" stroke="${K.maskFold}" stroke-width="1.2" stroke-linecap="round"/>` +
+    `<path d="M78.5 53.5 Q76.2 57.6 72.4 60.2" fill="none" stroke="${K.maskFold}" stroke-width="1.2" stroke-linecap="round"/>` +
+    mouth(m.mouth) +
+    // hair: spikes, one streak in the client colour, strands, sideburns
+    `<path d="M33 37 L28 27 L37.5 27.5 L35.5 15 L45.5 21 L49.5 7 L57 17 L65.5 5.5 L69.5 17 L81 9 L80.5 20.5 L95 15 L88.5 27 L99 30 L86 34.5 L84 38 Q60 24 33 37 Z" fill="${K.hair}" stroke="${K.hairRim}" stroke-width="1.1" stroke-linejoin="round"/>` +
+    `<path d="M45.5 21 L49.5 7 L57 17 L52.8 22.4 Z" fill="${acc}"/>` +
+    `<path d="M37.5 27.5 L42.5 25.4 M57 17 L60.5 21.6 M65.5 5.5 L65 14 M69.5 17 L68.4 22 M81 9 L77.5 17 M80.5 20.5 L76.6 24.4 M88.5 27 L83.5 28.6" fill="none" stroke="${K.hairLine}" stroke-width=".9" stroke-linecap="round"/>` +
+    `<path d="M36.6 35.2 L38.4 42.4 L41.4 36 Z" fill="${K.hair}"/><path d="M83.4 35.2 L81.6 42.4 L78.6 36 Z" fill="${K.hair}"/>` +
+    // headband, plate (two candles), knot and tails
+    `<path d="M37 28 Q60 19.5 83 28 L83 35 Q60 26.5 37 35 Z" fill="${acc}"/><path d="M37 33 Q60 24.5 83 33 L83 35 Q60 26.5 37 35 Z" fill="#000" opacity=".22"/>` +
+    `<path d="M38 30.9 Q60 22.4 82 30.9" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".55" stroke-dasharray="1.4 1.8"/>` +
+    `<g transform="translate(0 -.7)"><rect x="51.5" y="21.6" width="17" height="10.4" rx="2" fill="${K.steel}" stroke="${K.steelDark}" stroke-width=".8"/>` +
+    [[53.2, 23.3], [66.8, 23.3], [53.2, 30.3], [66.8, 30.3]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r=".55" fill="${K.steelDark}"/>`).join("") +
+    `<line x1="57.3" y1="23" x2="57.3" y2="30.8" stroke="${K.night}" stroke-width=".7"/><rect x="56.1" y="24.8" width="2.4" height="4.4" fill="${K.night}"/>` +
+    `<line x1="62.7" y1="23.6" x2="62.7" y2="30.4" stroke="${K.night}" stroke-width=".7"/><rect x="61.5" y="25.6" width="2.4" height="3.2" fill="${K.steel}" stroke="${K.night}" stroke-width=".8"/></g>` +
+    `<g transform="translate(-6 0)"><g class="tails">${(TAILS[m.tails] || TAILS.flow).map(d => `<path d="${d}" fill="${acc}" stroke="#00000055" stroke-width=".5"/>`).join("")}</g>` +
+    `<path d="M85.2 29.2 Q90.6 28.6 91 32.6 Q90.4 36.8 85.4 36.2 Z" fill="${acc}" stroke="#00000066" stroke-width=".5"/></g>` +
+    `</g>`;
+}
+function collar() {
+  return `<path d="M44.5 62.8 Q60 69.5 75.5 62.8 L77 67.8 Q60 75 43 67.8 Z" fill="${K.vest}" stroke="${K.suitRim}" stroke-width=".8" stroke-linejoin="round"/>` +
+    `<path d="M43.6 67.4 Q60 74.4 76.4 67.4" fill="none" stroke="${acc}" stroke-width=".9"/>` +
+    `<path d="M50 66 Q60 70.4 70 66" fill="none" stroke="${K.vestDark}" stroke-width="1"/>`;
+}
+function arm(side, a, point) {
+  const [sx, sy] = side === "L" ? [45, 70] : [75, 70];
+  const [cx, cy, hx, hy] = a;
+  const q = (t, p0, p1, p2) => (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * p1 + t * t * p2;
+  const at = t => [f(q(t, sx, cx, hx)), f(q(t, sy, cy, hy))];
+  const d = `M${sx} ${sy} Q${cx} ${cy} ${hx} ${hy}`, g1 = at(.5), g2 = at(.86);
+  let s = `<path d="${d}" fill="none" stroke="${K.suitRim}" stroke-width="8.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${K.suit}" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M${g1[0]} ${g1[1]} L${g2[0]} ${g2[1]}" stroke="${K.guard}" stroke-width="7.4" stroke-linecap="round"/>` +
+    `<path d="M${g1[0]} ${g1[1]} L${g2[0]} ${g2[1]}" stroke="#6f7380" stroke-width=".7"/>`;
+  if (point) s += `<path d="M${hx} ${hy} l${point[0]} ${point[1]}" stroke="${K.suitRim}" stroke-width="3.4" stroke-linecap="round"/><path d="M${hx} ${hy} l${point[0]} ${point[1]}" stroke="${K.hand}" stroke-width="2.2" stroke-linecap="round"/>`;
+  return s + `<circle cx="${hx}" cy="${hy}" r="4.3" fill="${K.hand}" stroke="${K.suitRim}" stroke-width=".9"/>`;
+}
+function handle(x0) {
+  let cord = "";
+  for (let i = 0; i < 4; i++) { const x = x0 + .8 + i * 3.4; cord += `M${f(x)} -1.9 L${f(x + 3.4)} 1.9 M${f(x)} 1.9 L${f(x + 3.4)} -1.9 `; }
+  return `<rect x="${f(x0 - 2)}" y="-2.1" width="2.4" height="4.2" rx=".8" fill="${K.steel}" stroke="${K.steelDark}" stroke-width=".5"/>` +
+    `<rect x="${x0}" y="-1.9" width="14.4" height="3.8" rx=".6" fill="#d9d2c1"/><path d="${cord}" stroke="#2a2a33" stroke-width=".8"/>`;
+}
+/* The katana on his back: hilt over the left shoulder, scabbard down to the right hip. Drawn: only the empty scabbard. */
+function katana(drawn) {
+  return `<g transform="translate(13 23) rotate(45)">` +
+    (drawn ? "" : handle(.4) + `<rect x="14.8" y="-3.7" width="1.9" height="7.4" rx=".6" fill="#9aa0ad" stroke="${K.steelDark}" stroke-width=".5"/>` +
+      `<rect x="16.7" y="-2.3" width="2.4" height="4.6" fill="${K.steel}"/>`) +
+    `<rect x="19.1" y="-2.5" width="85" height="5" rx="2" fill="#121218" stroke="${K.suitRim}" stroke-width=".8"/>` +
+    (drawn ? `<rect x="18.6" y="-2.8" width="1.8" height="5.6" rx=".6" fill="${K.steelDark}"/>` : "") +
+    `<rect x="20.4" y="-2.5" width="1.3" height="5" fill="${acc}"/><rect x="22.8" y="-2.5" width="1.3" height="5" fill="${acc}"/>` +
+    `<rect x="100.2" y="-2.5" width="3.9" height="5" rx="1.8" fill="${K.steelDark}"/></g>`;
+}
+/* The drawn sword in the hands: handle, guard, collar, a slightly curved blade with a bright edge. */
+function sword(s) {
+  const L = s.len;
+  return `<g transform="translate(${s.g[0]} ${s.g[1]}) rotate(${s.deg})">` + handle(-14.4) +
+    `<ellipse cx=".9" cy="0" rx="1.1" ry="3.9" fill="#9aa0ad" stroke="${K.steelDark}" stroke-width=".5"/>` +
+    `<rect x="1.9" y="-1.8" width="2.2" height="3.6" fill="${K.steel}"/>` +
+    `<path d="M4 -1.5 Q${L / 2} -2.3 ${L} -1.3 L${L + 5.5} .9 Q${L / 2} 1.3 4 1.5 Z" fill="#d7dae2" stroke="#8d919e" stroke-width=".5" stroke-linejoin="round"/>` +
+    `<path d="M5 .9 Q${L / 2} .7 ${L + 3} .5" fill="none" stroke="#fff" stroke-width=".6"/></g>`;
+}
+function propBehind(m) {
+  if (m.prop === "tablet") {
+    let c = `<rect x="44.5" y="70.5" width="31" height="17.5" rx="2.4" fill="#0d0d11" stroke="${K.rim}" stroke-width=".9"/>`;
+    [[49, 79, 83], [54.8, 77, 81.5], [60.6, 76, 79.5], [66.4, 73.5, 77.5]].forEach(([x, top, bot], i) => {
+      c += `<line x1="${x}" y1="${top - 1.5}" x2="${x}" y2="${bot + 1.5}" stroke="${K.grey}" stroke-width=".6"/>` +
+           `<rect${i === 3 ? ' class="livebar"' : ""} x="${f(x - 1.2)}" y="${top}" width="2.4" height="${f(bot - top)}" fill="${i % 2 ? "#d0d0d6" : K.grey}"/>`;
+    });
+    return c + `<g class="newbar"><line x1="72.2" y1="72.5" x2="72.2" y2="79.5" stroke="${K.grey}" stroke-width=".6"/><rect x="71" y="74" width="2.4" height="4" fill="#d0d0d6"/></g>` +
+      `<path class="trend" d="M46.5 84 L73.5 75" stroke="${acc}" stroke-width=".7" stroke-dasharray="1.6 1.2"/>` +
+      `<line class="cursor" x1="60" y1="71.6" x2="60" y2="87" stroke="#fff" stroke-width=".6"/>`;
+  }
+  if (m.prop === "scroll") {
+    return `<rect x="39" y="74.5" width="42" height="13" fill="${K.paper}"/>` +
+      [77.5, 80, 82.5].map((y, i) => `<path class="ink i${i + 1}" pathLength="1" d="M43 ${y} H${i === 2 ? 55 : 76}" stroke="${K.ink}" stroke-width=".9"/>`).join("") +
+      `<circle class="ring" cx="66" cy="84.2" r="2.6" fill="none" stroke="${acc}" stroke-width=".8"/>` +
+      `<g class="seal"><circle cx="66" cy="84.2" r="2.6" fill="${acc}"/><circle cx="66" cy="84.2" r="1.4" fill="none" stroke="#00000055" stroke-width=".6"/></g>` +
+      `<rect x="35.5" y="72.8" width="4.4" height="16.4" rx="2.2" fill="${K.rod}"/><rect x="80.1" y="72.8" width="4.4" height="16.4" rx="2.2" fill="${K.rod}"/>`;
+  }
+  return "";
+}
+function propFront(m) {
+  switch (m.prop) {
+    case "shuriken": return `<path d="M78.5 34 A11.5 11.5 0 0 1 97.5 34" fill="none" stroke="#6e6e78" stroke-width=".9" opacity=".7"/>` + star(88, 40.5, 7.5, "spin");
+    case "bladeGlint": { const p = grip(READY, 36); return sparkle(p[0], p[1], 3.6, "glint"); }
+    case "drop": return `<path class="drop" d="M91 19 Q95 25 95 28 A4 4 0 0 1 87 28 Q87 25 91 19 Z" fill="${K.warn}"/>`;
+    case "scratch": return `<path class="scr" d="M88 24 q2 -2 4 0 M90 20 q2 -2 4 0" fill="none" stroke="#8a8a94" stroke-width=".9" stroke-linecap="round"/>`;
+    default: return "";
+  }
+}
+function world(m) {
+  if (m.anim === "idle") return [["w1", "M-6 60 q8 -4 16 0 t16 0"], ["w2", "M-2 78 q6 -3 12 0 t12 0"]].map(([c, d]) =>
+    `<path class="wisp ${c}" d="${d}" fill="none" stroke="#6e6e78" stroke-width="1" stroke-linecap="round"/>`).join("");
+  if (m.anim === "work") return `<g class="zone"><rect class="zf" x="5" y="62" width="26" height="22" fill="${acc}" fill-opacity=".16"/>` +
+    `<path class="zo" pathLength="1" d="M5 62 H31 V84 H5 Z" fill="none" stroke="${acc}" stroke-width="1.1" stroke-linejoin="round"/>` +
+    [[5, 62], [31, 62], [31, 84], [5, 84]].map(([x, y]) => `<rect class="zh" x="${x - 1.2}" y="${y - 1.2}" width="2.4" height="2.4" fill="#fff" stroke="${acc}" stroke-width=".5"/>`).join("") + `</g>`;
+  if (m.anim === "draft") {
+    const lbl = (y, t) => `<text class="rrT" x="17" y="${y}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="5" font-weight="600" fill="#e6e6e6">${t}</text>`;
+    // p_0003 is a short: stop above the entry (risk, neutral grey: red is only for ARMED), target below (reward, green), 1 : 2
+    return `<g class="rr"><rect class="rrRisk" x="4" y="57" width="26" height="9" fill="${K.grey}" fill-opacity=".22" stroke="${K.grey}" stroke-width=".8"/>` +
+      `<rect class="rrGain" x="4" y="66" width="26" height="18" fill="${K.ok}" fill-opacity=".16" stroke="${K.ok}" stroke-width=".8"/>` +
+      `<path class="rrEntry" pathLength="1" d="M4 66 H30" stroke="#fff" stroke-width="1"/>` + lbl(63.4, "1R") + lbl(77.3, "2R") + `</g>`;
+  }
+  if (m.prop === "poof") return `<g class="poof">${[[40, 105, 5.5], [47.5, 109.5, 4], [72.5, 109.5, 4], [80, 105, 5.5]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${K.smoke}" opacity=".85"/>`).join("")}</g>`;
+  return "";
+}
+function badge(m) {
+  switch (m.badge) {
+    case "check": return `<g class="pop"><circle cx="106" cy="14" r="7" fill="none" stroke="${K.ok}" stroke-width="1.8"/><path d="M102.4 14.4 L105.2 17.2 L110 11.6" fill="none" stroke="${K.ok}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>` +
+      [[24, 14, 3, "0s"], [14, 52, 2.4, ".5s"], [100, 60, 2.6, "1s"]].map(([x, y, r, d]) => sparkle(x, y, r, "tw", `animation-delay:${d}`)).join("");
+    case "signal": return `<g stroke="${K.grey}" stroke-width="1.3" stroke-linecap="round" fill="none"><circle cx="106" cy="18" r="1" fill="${K.grey}" stroke="none"/>` +
+      `<path d="M103.5 15.5 A3.5 3.5 0 0 1 108.5 15.5"/><path class="sig2" d="M101.4 13.4 A6.5 6.5 0 0 1 110.6 13.4"/>` +
+      `<path class="sig3" d="M99.3 11.3 A9.5 9.5 0 0 1 112.7 11.3"/><path d="M100.5 6 L111.5 19"/></g>`;
+    case "q": return `<g class="bob"><path d="M101.5 8 Q101.5 3 106.5 3 Q111.5 3 111.5 7.5 Q111.5 10.5 108 12 Q106.5 12.8 106.5 15" fill="none" stroke="${K.warn}" stroke-width="2.3" stroke-linecap="round"/><circle cx="106.5" cy="19.5" r="1.7" fill="${K.warn}"/></g>`;
+    default:
+      if (m.prop === "zz") return `<g class="zz"><circle cx="95" cy="13" r="1.3" fill="${K.grey}"/><circle cx="100" cy="8.5" r="1.7" fill="${K.grey}"/><circle cx="105.5" cy="4" r="2.1" fill="${K.grey}"/></g>`;
+      return "";
+  }
+}
+/* Fill props: a neutral price candle, cut along the slash line y = 82 − 0.419·(x − 6). */
+function candle() {
+  const out = `fill="none" stroke="${K.candleLine}" stroke-width=".8" stroke-linejoin="round"`;
+  return `<g class="cbot"><line x1="14" y1="96" x2="14" y2="105" stroke="${K.candleLine}" stroke-width="1.4" stroke-linecap="round"/>` +
+    `<path d="M6 82 L22 75.3 V96 H6 Z" fill="${K.candle}"/><path d="M22 75.3 V96 H6 V82" ${out}/></g>` +
+    `<g class="ctop"><line x1="14" y1="44" x2="14" y2="54" stroke="${K.candleLine}" stroke-width="1.4" stroke-linecap="round"/>` +
+    `<path d="M6 54 H22 V75.6 L6 82.3 Z" fill="${K.candle}"/><path d="M6 82 V54 H22 V75.3" ${out}/></g>` +
+    `<path class="cutglint" d="M2 83.7 L26 73.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>`;
+}
+/* The slash. Behind him: speed lines and a big crescent trail that sweeps from under his feet up to the blade tip, revealed
+   along its centre line by a mask. In front: a tapered flash along the candle's cut line, sparks for the split, and a short
+   white impact flash over the whole scene. */
+let uid = 0;
+function slashBehind() {
+  const id = "kz" + (++uid);
+  const outer = "M16 116 C92 128 134 84 112 10", crescent = outer + " C124 80 88 114 16 116 Z", mid = "M16 116 C90 121 129 82 112 10";
+  return [[-4, 58, 26], [-2, 66, 18], [2, 104, 30], [-4, 111, 20]].map(([x, y, x2]) =>
+      `<path class="speed" d="M${x} ${y} H${x2}" stroke="#8a8a94" stroke-width=".9" stroke-linecap="round"/>`).join("") +
+    `<mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="160" height="160">` +
+    `<path class="sk" pathLength="1" d="${mid}" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/></mask>` +
+    `<g class="trail"><g mask="url(#${id})">` +
+    `<path d="${crescent}" fill="${acc}" stroke="${acc}" stroke-width="14" stroke-linejoin="round" opacity=".16"/>` +
+    `<path d="${crescent}" fill="${acc}" stroke="${acc}" stroke-width="6" stroke-linejoin="round" opacity=".5"/>` +
+    `<path d="${crescent}" fill="#fff"/></g>` +
+    [["M24 121 C98 133 142 86 118 7", 1.1], ["M8 111 C80 118 120 80 106 14", .8]].map(([d, w]) =>
+      `<path class="sk" pathLength="1" d="${d}" fill="none" stroke="${acc}" stroke-width="${w}" stroke-linecap="round" opacity=".8"/>`).join("") +
+    `</g>`;
+}
+function slashFront() {
+  const flash = "M-6 87.4 Q17 75.6 40 67.4 Q17 79.4 -6 87.4 Z";
+  return `<g class="cutflash"><path d="${flash}" fill="${acc}" stroke="${acc}" stroke-width="3.2" stroke-linejoin="round" opacity=".5"/><path d="${flash}" fill="#fff"/></g>` +
+    [[22, 75.5, 1.8, "6px,-9px"], [20, 76.5, 1.4, "10px,-3px"], [9, 81, 1.5, "-5px,-8px"], [15, 78.6, 1.2, "3px,6px"]].map(([x, y, r, d]) => {
+      const [dx, dy] = d.split(",");
+      return sparkle(x, y, r * 1.6, "spark", `--dx:${dx};--dy:${dy}`);
+    }).join("");
+}
+const PINS = [[1,52,13,34,-2],[2,64.5,27,100,-1],[3,97,32.5,113,46],[4,47,44.5,18,48],[5,46,58,18,62],[6,50,75,18,76],
+              [7,52,90,20,92],[8,88.5,59,106,63],[9,48,99,22,106],[10,84,94,106,80]];
+function pins() {
+  return PINS.map(([n, tx, ty, px, py]) => `<line x1="${tx}" y1="${ty}" x2="${px}" y2="${py}" stroke="#8a8a94" stroke-width=".55"/>` +
+    `<circle cx="${tx}" cy="${ty}" r="1" fill="#e6e6e6"/><circle cx="${px}" cy="${py}" r="4.4" fill="#2a2a31" stroke="#8a8a94" stroke-width=".6"/>` +
+    `<text x="${px}" y="${f(py + 1.9)}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="5.4" font-weight="600" fill="#e6e6e6">${n}</text>`).join("");
+}
+function figure(m, arms, sw) {
+  const dy = DY[m.pose], up = s => `<g transform="translate(0 ${dy})">${s}</g>`;
+  return `<g class="whole">` + up(katana(!!sw)) + legs(m.pose) +
+    up(`<g class="ub2">` + torso() + head(m) + collar() + propBehind(m) + (sw ? sword(sw) : "") +
+      `<g class="armL">${arm("L", arms.L, arms.point)}</g><g class="armR">${arm("R", arms.R)}</g>` + propFront(m) + `</g>`) + `</g>`;
+}
+function ninja(moodId, size, opts) {
+  opts = opts || {};
+  const m = MOODS[moodId], hero = opts.hero;
+  const vb = hero ? "8 -8 112 128" : "0 -8 120 128", h = f(size * 128 / (hero ? 112 : 120));
+  const backdrop = hero
+    ? `<circle cx="16" cy="3" r="7.5" fill="#2c2c35"/><circle cx="19.2" cy=".8" r="6.6" fill="#17171c"/>`
+    : `<circle cx="60" cy="62" r="50" fill="#1c1c22" opacity=".9"/><circle cx="60" cy="62" r="37" fill="#212129" opacity=".7"/>`;
+  let inner;
+  if (moodId === "fill") {
+    inner = `<g class="scene">` + candle() + slashBehind() +
+      `<g class="fa">${figure(STRIKE, ARMS.strike, RAISED)}</g><g class="fb">${figure(SHEATHED, ARMS.sides)}</g>` +
+      sparkle(24.1, 34.1, 4.6, "click") + slashFront() + `</g><rect class="flash" x="-10" y="-20" width="140" height="150" fill="#fff"/>`;
+  } else {
+    inner = world(m) + figure(m, ARMS[moodId] || ARMS.hero, moodId === "armed" ? READY : null) + badge(m);
+  }
+  const cls = `nj a-${m.anim} t-${m.tails}` + (opts.frame ? ` fr fr${opts.frame}` : "");
+  return `<svg class="${cls}" viewBox="${vb}" width="${size}" height="${h}" role="img" aria-label="Kaze${m.t ? ": " + m.t : ""}">` +
+    backdrop + `<ellipse class="shadow" cx="60" cy="112" rx="26" ry="3.6" fill="#000" opacity=".5"/>` + inner + (hero ? pins() : "") + `</svg>`;
+}
+
+const LEGEND = [
+  ["Hair", "black and spiky, with one streak in the client colour."],
+  ["Headband", "worn straight across the forehead, with a steel plate: two small candles, one filled and one hollow, our own mark."],
+  ["Knot and tails", "they sway when calm, stream in the wind when busy, armed or after the slash, droop when idle or worried."],
+  ["Eyes", "lazy half-lids by default: calm, a little bored. Narrowed when he works or is armed; closed after the slash."],
+  ["Mask", "navy, pulled up over the nose, with a nose ridge and cheek folds; a crease shows the mouth."],
+  ["Vest", "slate, zipped, with piping in the client colour, two chest pockets and a rolled collar."],
+  ["Belt and pouch", "a dark belt with a steel buckle and a pouch on the right hip."],
+  ["Forearm guards", "steel plates over the sleeves; dark gloves."],
+  ["Shin wraps", "white wraps over dark boots."],
+  ["Katana", "sheathed on his back, hilt over the left shoulder. Drawn in two moments only: Armed (a ready stance) and Fill (the slash)."]
+];
+const FRAMES = [
+  ["0 s", "Slash", "a white flash splits the air across the candle, the scene jolts, and a big crescent sweeps up to the blade tip."],
+  ["0.2 – 1.3 s", "Hold", "he freezes in the follow-through. The candle still stands."],
+  ["1.3 s", "Sheathe", "the sword is back on his back: a click at the hilt, eyes closed."],
+  ["1.5 – 2.4 s", "The cut", "a thin line lights up, then the candle's top half slides off and falls."]
+];
+
+function drawHero() {
+  document.getElementById("hero").innerHTML = ninja("hero", 320, { hero: true });
+  document.getElementById("legend").innerHTML = LEGEND.map((l, i) => `<li><span class="n">${i + 1}</span><span><b>${l[0]}</b> <span class="t">${l[1]}</span></span></li>`).join("");
+  const pal = [["Hair", K.hair], ["Suit", K.suit], ["Vest", K.vest], ["Mask", K.mask], ["Skin", K.skin], ["Client colour", acc], ["Warning (amber)", K.warn], ["ARMED only, never on him", "#c01f27"]];
+  document.getElementById("palette").innerHTML = pal.map(p => `<span class="sw1"><i style="background:${p[1]}"></i>${p[0]} <span class="mono">${p[1]}</span></span>`).join("");
+}
+function drawFill() {
+  document.getElementById("fillBig").innerHTML = ninja("fill", 300);
+  document.getElementById("frames").innerHTML = FRAMES.map((fr, i) =>
+    `<div class="fr-card">${ninja("fill", 96, { frame: i + 1 })}<div><div class="tm">${i + 1} · ${fr[0]}</div><b>${fr[1]}</b><span>${fr[2]}</span></div></div>`).join("");
+}
+function drawGrid() {
+  document.getElementById("grid").innerHTML = ORDER.map(k =>
+    `<div class="tile${k === winMood ? " on" : ""}" tabindex="0" role="button" data-m="${k}">${ninja(k, 76)}<div class="t">${MOODS[k].t}</div><div class="w">${MOODS[k].w}</div></div>`).join("");
+}
+
+function clock() { const d = new Date(Date.UTC(2026, 8, 28, 14, 30 + LOG.length)); return d.toISOString().slice(11, 19); }
+
+function drawWindow() {
+  const m = MOODS[winMood];
+  document.getElementById("winAv").innerHTML = ninja(winMood, 82);
+  document.getElementById("say").textContent = m.say;
+  const armed = winMood === "armed", held = winMood === "worried";
+  const vp = document.getElementById("vPlans");
+  if (armed) vp.innerHTML = `1 armed<span class="chip armed">ARMED</span>`;
+  else if (held) vp.innerHTML = `1 on hold<span class="chip held">HELD</span>`;
+  else if (winMood === "fill" || winMood === "refused") vp.textContent = "1 filled today";
+  else if (winMood === "draft") vp.textContent = "1 draft";
+  else vp.textContent = "No open plans";
+  document.getElementById("dPlans").className = "dot " + (armed ? "g" : held ? "a" : "n");
+  document.getElementById("dData").className = "dot " + (held ? "a" : "g");
+  document.getElementById("banner").classList.toggle("hidden", !held);
+  document.getElementById("lastCall").textContent = winMood === "idle" ? "MCP server · last call 5 min ago" : "MCP server · last call 1 s ago";
+  document.getElementById("log").innerHTML = LOG.slice(-7).map(r => `<div class="ln"><span class="tm">${r[0]}</span><span class="lv ${r[1]}">${r[1]}</span><span class="ms">${r[2].replace(/</g, "&lt;")}</span></div>`).join("");
+}
+
+function stopPlay() { if (timer) { clearTimeout(timer); timer = null; document.getElementById("play").textContent = "Play a session"; } }
+
+function show(mood, fromPlay) {
+  if (!fromPlay) stopPlay();
+  const changed = mood !== winMood || fromPlay;
+  winMood = mood;
+  const m = MOODS[mood];
+  if (m.log && changed) LOG.push([clock(), m.log[0], m.log[1]]);
+  drawGrid(); drawWindow();
+}
+
+function drawAccents() {
+  document.getElementById("acc").innerHTML = ACCENTS.map(([c, n]) => `<button title="${n}" aria-label="${n}" style="background:${c}" class="${c === acc ? "on" : ""}" data-c="${c}"></button>`).join("");
+}
+
+const grid = document.getElementById("grid");
+grid.addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) show(t.dataset.m); });
+grid.addEventListener("keydown", e => { const t = e.target.closest(".tile"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(t.dataset.m); } });
+document.getElementById("acc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; acc = b.dataset.c; drawAccents(); drawHero(); drawFill(); drawGrid(); drawWindow(); });
+document.getElementById("replay").addEventListener("click", drawFill);
+const optStill = document.getElementById("optStill"), flipStill = () => {
+  still = !still; document.body.classList.toggle("still", still);
+  optStill.setAttribute("aria-checked", still); document.getElementById("cbStill").classList.toggle("on", still);
+};
+optStill.addEventListener("click", flipStill);
+optStill.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipStill(); } });
+document.getElementById("play").addEventListener("click", e => {
+  if (timer) { stopPlay(); return; }
+  let i = 0; e.target.textContent = "Stop";
+  const step = () => {
+    const mood = PLAY[i++];
+    show(mood, true);
+    if (i >= PLAY.length) { timer = null; e.target.textContent = "Play a session"; return; }
+    timer = setTimeout(step, mood === "fill" ? 3400 : 2400);
+  };
+  step();
+});
+
+drawAccents(); drawHero(); drawFill(); drawGrid(); drawWindow();
+</script>
+</body>
+</html>

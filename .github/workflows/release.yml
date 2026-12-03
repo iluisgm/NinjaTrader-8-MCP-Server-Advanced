@@ -1,0 +1,57 @@
+# Publishes a GitHub release when a version tag (v0.2.0, ...) is pushed (docs/RELEASING.md). Every 0.x release is a
+# pre-release. The tag must match VERSION, and CHANGELOG.md must have a dated section for it.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+      - name: The tag matches VERSION
+        run: |
+          v="$(tr -d ' \r\n' < VERSION)"
+          if [ "${GITHUB_REF_NAME#v}" != "$v" ]; then echo "tag $GITHUB_REF_NAME does not match VERSION $v"; exit 1; fi
+      - name: CHANGELOG.md has a dated section for this version
+        run: grep -E "^## \[$(tr -d ' \r\n' < VERSION)\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md
+      - name: Core build and tests
+        run: |
+          dotnet build core/AgentBridge.Core.csproj -c Release
+          dotnet test core/tests
+      - name: MCP server tests
+        working-directory: mcp-server
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          CONTRACT_USE_FAKE=1 CONTRACT_ALLOW_WRITES=1 npm run test:contract
+      - run: bash scripts/package-release.sh
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="$(tr -d ' \r\n' < VERSION)"
+          awk -v v="$v" 'index($0, "## [" v "]") == 1 { f = 1; next } /^## \[/ { f = 0 } f' CHANGELOG.md > notes.md
+          cat notes.md
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in v0.*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist-release/*.zip dist-release/*.sha256 \
+            --title "NT8 Agent Bridge $GITHUB_REF_NAME" --notes-file notes.md $prerelease

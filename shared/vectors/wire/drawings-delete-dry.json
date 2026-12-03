@@ -1,0 +1,16 @@
+{
+  "wouldDelete": [
+    {
+      "tag": "AB_L_0001",
+      "owner": "agent",
+      "kind": "hline"
+    },
+    {
+      "tag": "Horizontal Line 12",
+      "owner": "user",
+      "kind": "user:HorizontalLine"
+    }
+  ],
+  "confirmId": "d_7f3a1c2e",
+  "confirmExpiresAt": "2026-09-25T09:42:00.000-04:00"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "D-056 manage (the trade's own management) is for entry plans only",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Scale-in with a manage block",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "scale_in",
+    "side": "long",
+    "expectedPosition": {
+      "side": "long",
+      "qty": 1
+    },
+    "trigger": {
+      "condition": {
+        "time": {
+          "from": "09:30",
+          "to": "11:00"
+        }
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": {
+        "extreme_of_last": 5
+      },
+      "extreme": "auto",
+      "offsetTicks": 2,
+      "minTicks": 8
+    },
+    "sizing": {
+      "mode": "fixed",
+      "qty": 1
+    },
+    "maxRiskUsd": 120,
+    "maxQty": 3,
+    "manage": {
+      "rules": [
+        {
+          "exit_all": {}
+        }
+      ]
+    }
+  },
+  "expectedIssues": [
+    {
+      "code": "INTENT_FIELDS",
+      "path": "manage"
+    }
+  ]
+}

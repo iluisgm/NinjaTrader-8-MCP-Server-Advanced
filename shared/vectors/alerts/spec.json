@@ -1,0 +1,537 @@
+{
+  "about": "POST /v1/alerts body validation (API.md §5.9, T-091/T-092). invalid: INVALID_ARGUMENT with details.field = field. valid: the parsed values.",
+  "invalid": [
+    {
+      "name": "body is not an object",
+      "body": [],
+      "field": "body"
+    },
+    {
+      "name": "instrument missing",
+      "body": {
+        "condition": "cross",
+        "level": 20150
+      },
+      "field": "instrument"
+    },
+    {
+      "name": "instrument empty",
+      "body": {
+        "instrument": "",
+        "condition": "crossAbove",
+        "level": 20150
+      },
+      "field": "instrument"
+    },
+    {
+      "name": "unknown condition",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "above",
+        "level": 20150
+      },
+      "field": "condition"
+    },
+    {
+      "name": "level missing",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross"
+      },
+      "field": "level"
+    },
+    {
+      "name": "level zero",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 0
+      },
+      "field": "level"
+    },
+    {
+      "name": "level negative",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": -5
+      },
+      "field": "level"
+    },
+    {
+      "name": "level as text",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": "20150"
+      },
+      "field": "level"
+    },
+    {
+      "name": "unknown on",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "on": "bar"
+      },
+      "field": "on"
+    },
+    {
+      "name": "barClose without period",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "on": "barClose"
+      },
+      "field": "period"
+    },
+    {
+      "name": "barClose with a text period",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "on": "barClose",
+        "period": "1 Minute"
+      },
+      "field": "period"
+    },
+    {
+      "name": "tick with a period",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "field": "period"
+    },
+    {
+      "name": "period with a bad type",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "on": "barClose",
+        "period": {
+          "type": "Hour",
+          "value": 1
+        }
+      },
+      "field": "period.type"
+    },
+    {
+      "name": "period with value 0",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "on": "barClose",
+        "period": {
+          "type": "Minute",
+          "value": 0
+        }
+      },
+      "field": "period.value"
+    },
+    {
+      "name": "message too long",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "field": "message"
+    },
+    {
+      "name": "message not text",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "message": 5
+      },
+      "field": "message"
+    },
+    {
+      "name": "sound not a boolean",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "sound": "yes"
+      },
+      "field": "sound"
+    },
+    {
+      "name": "popup not a boolean",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "popup": "yes"
+      },
+      "field": "popup"
+    },
+    {
+      "name": "level and levelFrom together",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "level": 20150,
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "VWAP",
+          "plot": "PlotVWAP"
+        }
+      },
+      "field": "level"
+    },
+    {
+      "name": "neither level nor levelFrom",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross"
+      },
+      "field": "level"
+    },
+    {
+      "name": "levelFrom bad chartId",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "chart2",
+          "indicator": "VWAP",
+          "plot": "PlotVWAP"
+        }
+      },
+      "field": "levelFrom.chartId"
+    },
+    {
+      "name": "levelFrom indicator without plot",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "VWAP"
+        }
+      },
+      "field": "levelFrom.plot"
+    },
+    {
+      "name": "levelFrom indicator and drawing",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "VWAP",
+          "plot": "PlotVWAP",
+          "drawing": "AB_D_0001",
+          "edge": "top"
+        }
+      },
+      "field": "levelFrom"
+    },
+    {
+      "name": "levelFrom drawing without edge or fibLevel",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "drawing": "AB_D_0001"
+        }
+      },
+      "field": "levelFrom"
+    },
+    {
+      "name": "levelFrom bad edge",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "drawing": "AB_D_0001",
+          "edge": "middle"
+        }
+      },
+      "field": "levelFrom.edge"
+    },
+    {
+      "name": "levelFrom unknown field",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "VWAP",
+          "plot": "PlotVWAP",
+          "bars": 3
+        }
+      },
+      "field": "levelFrom.bars"
+    },
+    {
+      "name": "levelFrom sensitive param",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "EMA",
+          "plot": "EMA",
+          "params": {
+            "token": 1
+          }
+        }
+      },
+      "field": "levelFrom.params"
+    },
+    {
+      "name": "expiresAt without an offset",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "expiresAt": "2026-09-25T15:00:00"
+      },
+      "field": "expiresAt"
+    },
+    {
+      "name": "unknown field",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "repeat": true
+      },
+      "field": "repeat"
+    }
+  ],
+  "valid": [
+    {
+      "name": "minimal tick alert",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150
+      },
+      "expect": {
+        "on": "tick",
+        "period": null,
+        "sound": true,
+        "popup": false,
+        "message": null
+      }
+    },
+    {
+      "name": "bar-close alert with everything",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossBelow",
+        "level": 20100,
+        "on": "barClose",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        },
+        "message": "1m close below the open",
+        "sound": false,
+        "popup": true,
+        "expiresAt": "2026-09-25T15:00:00.000-04:00"
+      },
+      "expect": {
+        "on": "barClose",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        },
+        "sound": false,
+        "popup": true,
+        "message": "1m close below the open"
+      }
+    },
+    {
+      "name": "empty message is no message",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "message": ""
+      },
+      "expect": {
+        "on": "tick",
+        "period": null,
+        "sound": true,
+        "popup": false,
+        "message": null
+      }
+    },
+    {
+      "name": "nulls are defaults",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "crossAbove",
+        "level": 20150,
+        "on": null,
+        "period": null,
+        "message": null,
+        "sound": null,
+        "popup": null,
+        "expiresAt": null
+      },
+      "expect": {
+        "on": "tick",
+        "period": null,
+        "sound": true,
+        "popup": false,
+        "message": null
+      }
+    },
+    {
+      "name": "levelFrom indicator plot",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "VWAP",
+          "plot": "PlotVWAP"
+        }
+      },
+      "expect": {
+        "on": "tick",
+        "period": null,
+        "sound": true,
+        "popup": false,
+        "message": null,
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "VWAP",
+          "plot": "PlotVWAP"
+        }
+      }
+    },
+    {
+      "name": "levelFrom indicator with params",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "EMA",
+          "plot": "EMA",
+          "params": {
+            "Period": 8,
+            "BarsRequired": 1
+          }
+        }
+      },
+      "expect": {
+        "on": "tick",
+        "period": null,
+        "sound": true,
+        "popup": false,
+        "message": null,
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "EMA",
+          "plot": "EMA",
+          "params": {
+            "BarsRequired": 1,
+            "Period": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "levelFrom drawing edge",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "drawing": "AB_D_0001",
+          "edge": "bottom"
+        }
+      },
+      "expect": {
+        "on": "tick",
+        "period": null,
+        "sound": true,
+        "popup": false,
+        "message": null,
+        "levelFrom": {
+          "chartId": "c2",
+          "drawing": "AB_D_0001",
+          "edge": "bottom"
+        }
+      }
+    },
+    {
+      "name": "levelFrom fib level",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "drawing": "AB_D_0016",
+          "fibLevel": 61.8
+        }
+      },
+      "expect": {
+        "on": "tick",
+        "period": null,
+        "sound": true,
+        "popup": false,
+        "message": null,
+        "levelFrom": {
+          "chartId": "c2",
+          "drawing": "AB_D_0016",
+          "fibLevel": 61.8
+        }
+      }
+    },
+    {
+      "name": "levelFrom with barClose (candle close on a line)",
+      "body": {
+        "instrument": "MNQ 12-26",
+        "condition": "cross",
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "VWAP",
+          "plot": "PlotVWAP"
+        },
+        "on": "barClose",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "expect": {
+        "on": "barClose",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        },
+        "sound": true,
+        "popup": false,
+        "message": null,
+        "levelFrom": {
+          "chartId": "c2",
+          "indicator": "VWAP",
+          "plot": "PlotVWAP"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# gitleaks configuration for the CI job "Secret scan" (design/PUBLIC-READINESS.md). Extends the default rules.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Obvious test values, never real keys"
+regexes = [
+  '''0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef''',
+]

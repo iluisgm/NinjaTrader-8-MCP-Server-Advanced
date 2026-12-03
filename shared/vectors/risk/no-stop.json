@@ -1,0 +1,3 @@
+{ "name": "no stop at all", "position": { "account": "Sim101", "instrument": "MNQ 12-26", "side": "short", "qty": 2, "avgPrice": 20100.0, "pointValue": 2.0 },
+  "orders": [],
+  "expected": { "riskToStops": 0.0, "protectedQty": 0, "unprotectedQty": 2, "stopIds": [], "notes": ["UNPROTECTED"] } }

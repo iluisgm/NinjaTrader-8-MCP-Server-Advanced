@@ -1,0 +1,335 @@
+{
+  "about": "T-139, PLANS.md section 5.2 A13: a plan keeps the chart it was written for. Each case: the chart the plan was written for (written, null for an older plan), the chart as it is now (now.status: ready | notOpen | helperNotReady | unreadable; instrument and period only when ready, period null for a bar type the API cannot name), and what A13 answers. Instruments are compared as FullName text, exactly; periods by type and value. Used by core HostChartCheck.Run and by the TypeScript fake bridge.",
+  "cases": [
+    {
+      "name": "the same chart passes",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "ready",
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "expected": {
+        "passed": true,
+        "code": null,
+        "reason": null,
+        "detail": "c5 shows MNQ 12-26 · 1 Minute, the chart this plan was written for"
+      },
+      "lost": null
+    },
+    {
+      "name": "the period changed",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "ready",
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 2
+        }
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 is now MNQ 12-26 · 2 Minute: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 is now MNQ 12-26 · 2 Minute: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 is now MNQ 12-26 · 2 Minute"
+    },
+    {
+      "name": "the instrument changed",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "ready",
+        "instrument": "MES 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 is now MES 12-26 · 1 Minute: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 is now MES 12-26 · 1 Minute: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 is now MES 12-26 · 1 Minute"
+    },
+    {
+      "name": "the instrument and the period both changed",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "ready",
+        "instrument": "MES 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 5
+        }
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 is now MES 12-26 · 5 Minute: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 is now MES 12-26 · 5 Minute: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 is now MES 12-26 · 5 Minute"
+    },
+    {
+      "name": "the same number with another period type is another chart",
+      "chartId": "c3",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Second",
+          "value": 30
+        }
+      },
+      "now": {
+        "status": "ready",
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 30
+        }
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 30 Second; c3 is now MNQ 12-26 · 30 Minute: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 30 Second; c3 is now MNQ 12-26 · 30 Minute: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 30 Second; c3 is now MNQ 12-26 · 30 Minute"
+    },
+    {
+      "name": "the instrument is compared as exact FullName text",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "ready",
+        "instrument": "mnq 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 is now mnq 12-26 · 1 Minute: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 is now mnq 12-26 · 1 Minute: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 is now mnq 12-26 · 1 Minute"
+    },
+    {
+      "name": "the chart is not open",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "notOpen"
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 is not open now: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 is not open now: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 is not open now"
+    },
+    {
+      "name": "the chart has no ready helper",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "helperNotReady"
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 has no ready Agent Bridge Helper now: wait until it is ready, or redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 has no ready Agent Bridge Helper now: wait until it is ready, or redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 has no ready Agent Bridge Helper now"
+    },
+    {
+      "name": "the chart cannot be read",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "unreadable"
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 cannot be read now: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 cannot be read now: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 cannot be read now"
+    },
+    {
+      "name": "a ready chart with no instrument is unreadable",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "ready",
+        "instrument": null,
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 cannot be read now: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 cannot be read now: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 cannot be read now"
+    },
+    {
+      "name": "a bar type the API cannot name never matches",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "now": {
+        "status": "ready",
+        "instrument": "MNQ 12-26",
+        "period": null
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_CHANGED",
+        "reason": "written for MNQ 12-26 · 1 Minute; c5 is now MNQ 12-26 · a bar type this bridge cannot name: redraft",
+        "detail": "HOST_CHART_CHANGED: written for MNQ 12-26 · 1 Minute; c5 is now MNQ 12-26 · a bar type this bridge cannot name: redraft"
+      },
+      "lost": "written for MNQ 12-26 · 1 Minute; c5 is now MNQ 12-26 · a bar type this bridge cannot name"
+    },
+    {
+      "name": "an older plan with no recorded chart is refused as unknown",
+      "chartId": "c5",
+      "written": null,
+      "now": {
+        "status": "ready",
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_UNKNOWN",
+        "reason": "no chart is recorded for this plan (it was drafted before host-chart safety, or its chart could not be read then): redraft",
+        "detail": "HOST_CHART_UNKNOWN: no chart is recorded for this plan (it was drafted before host-chart safety, or its chart could not be read then): redraft"
+      },
+      "lost": "no chart is recorded for this plan"
+    },
+    {
+      "name": "unknown comes first: no recorded chart and no chart open",
+      "chartId": "c5",
+      "written": null,
+      "now": {
+        "status": "notOpen"
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_UNKNOWN",
+        "reason": "no chart is recorded for this plan (it was drafted before host-chart safety, or its chart could not be read then): redraft",
+        "detail": "HOST_CHART_UNKNOWN: no chart is recorded for this plan (it was drafted before host-chart safety, or its chart could not be read then): redraft"
+      },
+      "lost": "no chart is recorded for this plan"
+    },
+    {
+      "name": "a record from before a restart is refused as unknown even when the chart matches",
+      "chartId": "c5",
+      "written": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "writtenInThisLoad": false,
+      "now": {
+        "status": "ready",
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "expected": {
+        "passed": false,
+        "code": "HOST_CHART_UNKNOWN",
+        "reason": "the bridge restarted since this plan was written: redraft",
+        "detail": "HOST_CHART_UNKNOWN: the bridge restarted since this plan was written: redraft"
+      },
+      "lost": "the bridge restarted since this plan was written"
+    }
+  ]
+}

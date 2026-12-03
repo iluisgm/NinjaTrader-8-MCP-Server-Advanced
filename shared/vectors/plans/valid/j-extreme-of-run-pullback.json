@@ -1,0 +1,26 @@
+{
+  "name": "D-052 stop at the last pullback: extreme_of_run of closes below an indicator line",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Long back above the EMA, stop under the pullback",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "long",
+    "expectedPosition": { "side": "flat" },
+    "trigger": { "condition": { "close": "above", "level": { "indicator": "EMA", "plot": "EMA" } } },
+    "entry": { "type": "market" },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": { "extreme_of_run": { "close": "below", "level": { "indicator": "EMA", "plot": "EMA" } }, "within": 120 },
+      "extreme": "auto",
+      "offsetTicks": 1,
+      "minTicks": 8
+    },
+    "sizing": { "mode": "risk", "riskUsd": 100 },
+    "maxRiskUsd": 100,
+    "maxQty": 1
+  },
+  "expectedIssues": []
+}

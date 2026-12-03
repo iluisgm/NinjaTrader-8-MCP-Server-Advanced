@@ -1,0 +1,30 @@
+{
+  "tag": "AB_Z_0001",
+  "kind": "zone",
+  "owner": "agent",
+  "chartId": "c1",
+  "instrument": "MNQ 12-26",
+  "scope": "instrument",
+  "top": 20150,
+  "bottom": 20140,
+  "from": "2026-09-25T09:30:00.000-04:00",
+  "to": null,
+  "label": "5m supply",
+  "style": {
+    "color": "#808080",
+    "opacity": 20,
+    "outline": "#808080",
+    "outlineOpacity": 100,
+    "width": 1,
+    "dash": "solid"
+  },
+  "display": {
+    "visible": true,
+    "priceMarker": true,
+    "layer": "behindBars",
+    "locked": true,
+    "overrides": {}
+  },
+  "createdAt": "2026-09-25T09:40:00.000-04:00",
+  "updatedAt": "2026-09-25T09:40:00.000-04:00"
+}

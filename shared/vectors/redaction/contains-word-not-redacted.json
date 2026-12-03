@@ -1,0 +1,1 @@
+{ "name": "keys that only contain a word are kept", "input": { "tokenCount": 3, "username2": "x", "passwordHint": "y", "authorName": "z" }, "expected": { "tokenCount": 3, "username2": "x", "passwordHint": "y", "authorName": "z" }, "count": 0 }

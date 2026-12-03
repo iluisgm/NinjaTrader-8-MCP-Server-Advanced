@@ -1,0 +1,25 @@
+{
+  "risk": [
+    {
+      "account": "Sim101",
+      "instrument": "MNQ 12-26",
+      "side": "short",
+      "qty": 2,
+      "avgPrice": 20100,
+      "pointValue": 2,
+      "currency": "USD",
+      "stops": [
+        {
+          "orderId": "ord-0001",
+          "stopPrice": 20150,
+          "qty": 2
+        }
+      ],
+      "protectedQty": 2,
+      "unprotectedQty": 0,
+      "riskToStops": 200,
+      "settling": false,
+      "notes": []
+    }
+  ]
+}

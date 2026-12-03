@@ -1,0 +1,41 @@
+{
+  "name": "PLANS \u00a77 B: use case 7, stop from a candle not formed yet",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Failed attack on the 30s trend: long",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "long",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "adapter": "lf.failed_attack_entry",
+        "params": {}
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": {
+        "adapter": "lf.hardest_fight_bar",
+        "params": {}
+      },
+      "extreme": "auto",
+      "offsetTicks": 1
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 70
+    },
+    "maxRiskUsd": 75,
+    "maxQty": 3,
+    "expiresAt": "2026-09-26T11:30:00.000-04:00"
+  },
+  "expectedIssues": []
+}

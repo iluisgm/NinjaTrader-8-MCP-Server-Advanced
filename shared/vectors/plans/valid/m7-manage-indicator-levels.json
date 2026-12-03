@@ -1,0 +1,36 @@
+{
+  "name": "D-051 management plan: after a close above an indicator, move the stop to another indicator's plot",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Manage the long on the EMA",
+    "intent": "manage",
+    "hostChartId": "c1",
+    "expectedPosition": {
+      "side": "long",
+      "qty": 1
+    },
+    "position": {
+      "account": "Sim101",
+      "instrument": "MNQ 12-26"
+    },
+    "rules": [
+      {
+        "move_stop": {
+          "to": {
+            "indicator": "EMA",
+            "plot": "EMA",
+            "offsetTicks": -2
+          }
+        },
+        "after": {
+          "close": "above",
+          "level": {
+            "indicator": "VWAP",
+            "plot": "PlotVWAP"
+          }
+        }
+      }
+    ]
+  },
+  "expectedIssues": []
+}

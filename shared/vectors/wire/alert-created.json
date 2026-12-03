@@ -1,0 +1,28 @@
+{
+  "alert": {
+    "alertId": "a_0001",
+    "kind": "price",
+    "instrument": "MNQ 12-26",
+    "condition": "crossAbove",
+    "level": 20130,
+    "levelFrom": null,
+    "levelAt": null,
+    "on": "tick",
+    "period": null,
+    "message": null,
+    "sound": true,
+    "popup": false,
+    "state": "active",
+    "watching": true,
+    "notWatchingReason": null,
+    "createdAt": "2026-09-25T09:40:00.000-04:00",
+    "expiresAt": "2026-09-25T16:00:00.000-04:00",
+    "endedAt": null,
+    "endedReason": null,
+    "price": null,
+    "late": false
+  },
+  "notes": [
+    "PRICE_ALREADY_ABOVE"
+  ]
+}

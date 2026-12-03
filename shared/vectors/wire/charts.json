@@ -1,0 +1,64 @@
+{
+  "charts": [
+    {
+      "chartId": "c1",
+      "instrument": "MNQ 12-26",
+      "period": {
+        "type": "Minute",
+        "value": 1
+      },
+      "periodText": "1 Minute",
+      "window": "Chart - MNQ 12-26",
+      "tab": "MNQ 1m",
+      "helper": "ready",
+      "lastBarTime": "2026-09-25T09:50:00.000-04:00",
+      "barsLoaded": 4210,
+      "tickSize": 0.25
+    },
+    {
+      "chartId": "c2",
+      "instrument": "MNQ 12-26",
+      "period": {
+        "type": "Minute",
+        "value": 5
+      },
+      "periodText": "5 Minute",
+      "window": "Chart - MNQ 12-26",
+      "tab": "MNQ 5m",
+      "helper": "ready",
+      "lastBarTime": "2026-09-25T09:50:00.000-04:00",
+      "barsLoaded": 1500,
+      "tickSize": 0.25
+    },
+    {
+      "chartId": "c3",
+      "instrument": "MNQ 12-26",
+      "period": {
+        "type": "Second",
+        "value": 30
+      },
+      "periodText": "30 Second",
+      "window": "Chart - MNQ 12-26 (2)",
+      "tab": "MNQ 30s",
+      "helper": "ready",
+      "lastBarTime": "2026-09-25T09:50:30.000-04:00",
+      "barsLoaded": 6000,
+      "tickSize": 0.25
+    },
+    {
+      "chartId": "c4",
+      "instrument": "MNQ 12-26",
+      "period": {
+        "type": "Minute",
+        "value": 2
+      },
+      "periodText": "2 Minute",
+      "window": "Chart - MNQ 12-26 (3)",
+      "tab": "MNQ 2m",
+      "helper": "missing",
+      "lastBarTime": null,
+      "barsLoaded": 0,
+      "tickSize": 0.25
+    }
+  ]
+}

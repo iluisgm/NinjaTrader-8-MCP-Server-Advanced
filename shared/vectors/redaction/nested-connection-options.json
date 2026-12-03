@@ -1,0 +1,1 @@
+{ "name": "nested Password under connection.options", "input": { "connection": { "name": "Feed", "options": { "Password": "x", "Server": "demo" } } }, "expected": { "connection": { "name": "Feed", "options": { "Password": "[REDACTED]", "Server": "demo" } } }, "count": 1 }

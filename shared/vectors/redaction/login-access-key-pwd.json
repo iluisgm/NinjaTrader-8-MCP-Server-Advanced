@@ -1,0 +1,1 @@
+{ "name": "login, accessKey, access_key, pwd, Authorization", "input": { "login": "a", "accessKey": "b", "access_key": "c", "pwd": "d", "Authorization": "Bearer x", "status": "Connected" }, "expected": { "login": "[REDACTED]", "accessKey": "[REDACTED]", "access_key": "[REDACTED]", "pwd": "[REDACTED]", "Authorization": "[REDACTED]", "status": "Connected" }, "count": 5 }

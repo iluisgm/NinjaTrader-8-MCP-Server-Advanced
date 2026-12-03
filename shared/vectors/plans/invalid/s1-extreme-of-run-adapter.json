@@ -1,0 +1,24 @@
+{
+  "name": "D-052 no adapter inside extreme_of_run (it would be called once per bar looked back)",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Long, stop under a run picked by an adapter",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "long",
+    "expectedPosition": { "side": "flat" },
+    "trigger": { "condition": { "close": "above", "level": 20100 } },
+    "entry": { "type": "market" },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": { "extreme_of_run": { "adapter": "sample.close_vs_sma" }, "within": 50 },
+      "extreme": "auto"
+    },
+    "sizing": { "mode": "risk", "riskUsd": 100 },
+    "maxRiskUsd": 100,
+    "maxQty": 1
+  },
+  "expectedIssues": [ { "code": "BAD_VALUE", "path": "stop.bar.extreme_of_run" } ]
+}

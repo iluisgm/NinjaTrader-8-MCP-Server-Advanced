@@ -1,0 +1,56 @@
+{
+  "name": "management plan: cover half at 2R, trail every 3 bars after 3R, exit all at 16:00 (PLANS.md §9.2)",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Manage the short",
+    "intent": "manage",
+    "position": {
+      "account": "Sim101",
+      "instrument": "MNQ 12-26"
+    },
+    "hostChartId": "c2",
+    "expectedPosition": {
+      "side": "short",
+      "qty": 2
+    },
+    "rules": [
+      {
+        "scale_out": {
+          "fraction": 0.5
+        },
+        "after": {
+          "touch": "at_or_below",
+          "level": {
+            "r": 2
+          }
+        }
+      },
+      {
+        "trail_stop": {
+          "bar": {
+            "extreme_of_last": 3
+          },
+          "extreme": "auto",
+          "offsetTicks": 1,
+          "every": 3
+        },
+        "after": {
+          "touch": "at_or_below",
+          "level": {
+            "r": 3
+          }
+        }
+      },
+      {
+        "exit_all": {},
+        "after": {
+          "time": {
+            "from": "16:00",
+            "to": "16:05"
+          }
+        }
+      }
+    ]
+  },
+  "expectedIssues": []
+}

@@ -1,0 +1,21 @@
+# Weekly update pull requests for dependencies and CI actions. Dependabot reads this file from the default branch, so
+# it takes effect once this file is on main. Each update pull request still has to pass CI before anyone merges it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /mcp-server
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        dependency-type: development
+  - package-ecosystem: nuget
+    directories: ["/core", "/core/tests"]
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

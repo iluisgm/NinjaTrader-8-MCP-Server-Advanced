@@ -1,0 +1,48 @@
+{
+  "name": "an r level in an entry plan",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Short the confirmed 1m trend break",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c2",
+    "intent": "entry",
+    "side": "short",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "touch": "at_or_below",
+        "level": {
+          "r": 1
+        }
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": {
+        "adapter": "lf.last_bar_inside_trend",
+        "params": {}
+      },
+      "extreme": "high",
+      "offsetTicks": 1
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 70
+    },
+    "maxRiskUsd": 75,
+    "maxQty": 3,
+    "expiresAt": "2026-09-26T12:00:00.000-04:00"
+  },
+  "expectedIssues": [
+    {
+      "code": "INTENT_FIELDS",
+      "path": "trigger.condition.level"
+    }
+  ]
+}

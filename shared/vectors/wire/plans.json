@@ -1,0 +1,235 @@
+{
+  "plans": [
+    {
+      "name": "Short below 20100",
+      "account": "Sim101",
+      "instrument": "MNQ 12-26",
+      "hostChartId": "c1",
+      "intent": "entry",
+      "side": "short",
+      "expectedPosition": {
+        "side": "flat"
+      },
+      "trigger": {
+        "condition": {
+          "close": "below",
+          "level": 20100
+        }
+      },
+      "entry": {
+        "type": "market"
+      },
+      "stop": {
+        "type": "price",
+        "price": 20150,
+        "minTicks": 4
+      },
+      "sizing": {
+        "mode": "risk",
+        "riskUsd": 200
+      },
+      "maxRiskUsd": 250,
+      "maxQty": 3,
+      "expiresAt": "2026-09-25T16:00:00.000-04:00",
+      "hostChart": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "planId": "p_0001",
+      "revision": 1,
+      "hash": "bb3ec5458626",
+      "state": "filled",
+      "stateReason": null,
+      "createdAt": "2026-09-25T09:40:00.000-04:00",
+      "updatedAt": "2026-09-25T09:41:00.800-04:00",
+      "armedAt": "2026-09-25T09:40:42.000-04:00",
+      "armedRevision": 1,
+      "armedBy": "window",
+      "result": {
+        "entryOrderId": "e1",
+        "stopOrderId": "s1",
+        "filledQty": 1,
+        "avgFillPrice": 20100,
+        "stopPrice": 20150,
+        "riskUsd": 100,
+        "triggerBarTime": "2026-09-25T09:41:00.000-04:00"
+      },
+      "lastCheck": null,
+      "timing": {
+        "draftedAt": "2026-09-25T09:40:00.000-04:00",
+        "armedAt": "2026-09-25T09:40:42.000-04:00",
+        "triggerBarClose": "2026-09-25T09:41:00.000-04:00",
+        "firedAt": "2026-09-25T09:41:00.300-04:00",
+        "entryFilledAt": "2026-09-25T09:41:00.580-04:00",
+        "stopAcceptedAt": "2026-09-25T09:41:00.730-04:00"
+      }
+    },
+    {
+      "name": "Short the second try",
+      "account": "Sim101",
+      "instrument": "MNQ 12-26",
+      "hostChartId": "c1",
+      "intent": "entry",
+      "side": "short",
+      "expectedPosition": {
+        "side": "flat"
+      },
+      "trigger": {
+        "condition": {
+          "close": "below",
+          "level": 20100
+        }
+      },
+      "entry": {
+        "type": "market"
+      },
+      "stop": {
+        "type": "price",
+        "price": 20150,
+        "minTicks": 4
+      },
+      "sizing": {
+        "mode": "risk",
+        "riskUsd": 200
+      },
+      "maxRiskUsd": 250,
+      "maxQty": 3,
+      "expiresAt": "2026-09-25T16:00:00.000-04:00",
+      "hostChart": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 1
+        }
+      },
+      "planId": "p_0002",
+      "revision": 1,
+      "hash": "be2efe8ebc9b",
+      "state": "armed",
+      "stateReason": null,
+      "createdAt": "2026-09-25T09:42:00.000-04:00",
+      "updatedAt": "2026-09-25T09:42:10.000-04:00",
+      "armedAt": "2026-09-25T09:42:10.000-04:00",
+      "armedRevision": 1,
+      "armedBy": "window",
+      "result": null,
+      "lastCheck": null,
+      "timing": {
+        "draftedAt": "2026-09-25T09:42:00.000-04:00",
+        "armedAt": "2026-09-25T09:42:10.000-04:00",
+        "triggerBarClose": null,
+        "firedAt": null,
+        "entryFilledAt": null,
+        "stopAcceptedAt": null
+      }
+    },
+    {
+      "name": "Drafted before host-chart safety",
+      "account": "Sim101",
+      "instrument": "MNQ 12-26",
+      "hostChartId": "c1",
+      "intent": "entry",
+      "side": "short",
+      "expectedPosition": {
+        "side": "flat"
+      },
+      "trigger": {
+        "condition": {
+          "close": "below",
+          "level": 20100
+        }
+      },
+      "entry": {
+        "type": "market"
+      },
+      "stop": {
+        "type": "price",
+        "price": 20150,
+        "minTicks": 4
+      },
+      "sizing": {
+        "mode": "risk",
+        "riskUsd": 200
+      },
+      "maxRiskUsd": 250,
+      "maxQty": 3,
+      "expiresAt": "2026-09-25T16:00:00.000-04:00",
+      "hostChart": null,
+      "planId": "p_0003",
+      "revision": 1,
+      "hash": "86c0b0e7fb36",
+      "state": "draft",
+      "stateReason": null,
+      "createdAt": "2026-09-25T09:43:00.000-04:00",
+      "updatedAt": "2026-09-25T09:43:00.000-04:00",
+      "armedAt": null,
+      "armedRevision": null,
+      "armedBy": null,
+      "result": null,
+      "lastCheck": null,
+      "timing": {
+        "draftedAt": "2026-09-25T09:43:00.000-04:00",
+        "armedAt": null,
+        "triggerBarClose": null,
+        "firedAt": null,
+        "entryFilledAt": null,
+        "stopAcceptedAt": null
+      }
+    },
+    {
+      "name": "Trail the short",
+      "intent": "manage",
+      "position": {
+        "account": "Sim101",
+        "instrument": "MNQ 12-26"
+      },
+      "hostChartId": "c2",
+      "expectedPosition": {
+        "side": "short",
+        "qty": 2
+      },
+      "rules": [
+        {
+          "breakeven": {
+            "offsetTicks": 2
+          }
+        }
+      ],
+      "expiresAt": "2026-10-02T09:43:00.000-04:00",
+      "account": "Sim101",
+      "instrument": "MNQ 12-26",
+      "side": "short",
+      "hostChart": {
+        "instrument": "MNQ 12-26",
+        "period": {
+          "type": "Minute",
+          "value": 5
+        }
+      },
+      "planId": "p_0004",
+      "revision": 1,
+      "hash": "eb8287c6ca54",
+      "state": "draft",
+      "stateReason": null,
+      "createdAt": "2026-09-25T09:43:00.000-04:00",
+      "updatedAt": "2026-09-25T09:43:00.000-04:00",
+      "armedAt": null,
+      "armedRevision": null,
+      "armedBy": null,
+      "result": null,
+      "lastCheck": null,
+      "actions": [],
+      "timing": {
+        "draftedAt": "2026-09-25T09:43:00.000-04:00",
+        "armedAt": null,
+        "triggerBarClose": null,
+        "firedAt": null,
+        "entryFilledAt": null,
+        "stopAcceptedAt": null
+      }
+    }
+  ]
+}

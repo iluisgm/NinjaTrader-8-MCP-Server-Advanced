@@ -1,0 +1,41 @@
+{
+  "name": "expiry 15:30-04:00 on 2 Nov is 14:30 New York (EST): allowed",
+  "now": "2026-11-02T10:00:00.000-05:00",
+  "draft": {
+    "name": "Failed attack on the 30s trend: long",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "long",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "adapter": "lf.failed_attack_entry",
+        "params": {}
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": {
+        "adapter": "lf.hardest_fight_bar",
+        "params": {}
+      },
+      "extreme": "auto",
+      "offsetTicks": 1
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 70
+    },
+    "maxRiskUsd": 75,
+    "maxQty": 3,
+    "expiresAt": "2026-11-02T15:30:00.000-04:00"
+  },
+  "expectedIssues": []
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "protocol": 1
+  },
+  {
+    "protocol": 1,
+    "event": "code",
+    "code": "NT8-ABCDEF12",
+    "instruction": "Send /start NT8-ABCDEF12 to this bot."
+  },
+  {
+    "protocol": 1,
+    "final": true,
+    "ok": true,
+    "botUsername": "example_bot"
+  },
+  {
+    "protocol": 1,
+    "final": true,
+    "ok": false,
+    "error": "LOCK_HELD"
+  }
+]

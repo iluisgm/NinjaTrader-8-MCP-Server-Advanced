@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kage and Kaze</title>
+<!-- Mockup only. All data is fake. Two ORIGINAL ninja characters drawn for this project: N1 Kage (the first ninja, now with
+     a katana and a mask pulled up over the nose) and N2 Kaze (a chibi anime-style ninja that copies no existing character).
+     No NinjaTrader logo, wordmark or exact brand colours. Earlier pages stay as they were: agent-avatar.html (basic set) and
+     agent-avatar-ninja.html (Kage as first drawn). Idea: design/ideas/agent-avatar.md. Would ship as WPF Path geometry. -->
+<style>
+:root{
+  color-scheme:dark;
+  --page:#0a0a0c; --ink:#0f0f12; --card:#17171b; --card2:#1d1d22; --line:#2a2a31; --line2:#34343c;
+  --text:#e6e6e6; --sub:#a0a0a8; --muted:#6e6e78; --red:#d1242c; --redfill:#c01f27;
+  --green:#3fb950; --amber:#e8a33d; --err:#f85149; --blue:#008cff; --cap:#1e1e1e;
+  --orange:#ff7a1a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:12px/1.45 "Segoe UI",system-ui,sans-serif}
+.page{max-width:920px;margin:0 auto;padding:18px 16px 44px}
+h1{font-size:18px;font-weight:600;margin:0;letter-spacing:.2px}
+h2{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase;font-weight:500;margin:24px 0 8px}
+.lead{color:var(--sub);margin:4px 0 16px;max-width:700px}
+.mono{font-family:Consolas,"Cascadia Mono",monospace}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+a{color:#7fb8ff}
+/* the two candidates */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cand{padding:14px;display:flex;flex-direction:column;gap:12px}
+.hh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hh .id{font:600 10.5px "Segoe UI",sans-serif;letter-spacing:.9px;color:var(--page);background:var(--text);border-radius:3px;padding:1px 6px}
+.hh h3{margin:0;font-size:15px;font-weight:600}
+.hh .sub{color:var(--muted);font-size:11px}
+.stage{background:radial-gradient(circle at 50% 42%,#202028 0,#15151a 58%,var(--ink) 100%);border:1px solid var(--line);border-radius:8px;padding:6px;max-width:330px;width:100%;margin:0 auto}
+.stage svg{display:block;width:100%;height:auto}
+.legend{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.legend li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.legend li.off{opacity:.4}
+.legend .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#2a2a31;color:var(--text);font:600 10.5px "Segoe UI",sans-serif;margin-top:1px}
+.legend b{color:var(--text);font-weight:600}
+.legend span.t{color:var(--sub)}
+.new{font-style:normal;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:#7fb8ff;border:1px solid rgba(127,184,255,.45);border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.sw1{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:11px}
+.sw1 i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line2)}
+/* controls */
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0 10px}
+.lbl{color:var(--muted);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase}
+.sw{display:inline-flex;gap:8px;align-items:center}
+.sw button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw button.on{border-color:#e6e6e6}
+.btn{background:#232329;color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#4a4a54;background:#28282f}
+.opt{color:var(--sub);display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.cb{display:inline-block;width:13px;height:13px;border:1px solid #5a5a64;border-radius:3px;vertical-align:-2px;background:#1f1f24;position:relative}
+.cb.on{background:#3a3a44;border-color:#8a8a94}
+.cb.on::after{content:"";position:absolute;left:3.5px;top:.5px;width:4px;height:8px;border:solid #e6e6e6;border-width:0 2px 2px 0;transform:rotate(45deg)}
+button:focus-visible,.tile:focus-visible,.opt:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* moments */
+.rl{color:var(--sub);font-size:11px;padding:10px 10px 0}
+.rl b{color:var(--text);font-weight:600}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 10px}
+.tile{width:88px;background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 4px 7px;text-align:center;cursor:pointer}
+.tile:hover{border-color:#4a4a54}
+.tile.on{border-color:var(--blue)}
+.tile svg{display:block;margin:0 auto}
+.tile .t{font-size:11px;color:var(--text);margin-top:2px}
+.tile .w{font-size:10px;color:var(--muted);line-height:1.25;margin-top:1px}
+/* window preview (as design/mockups/bridge-window.html) */
+.frame{width:780px;max-width:100%;border:1px solid #3e3d42;background:var(--ink);margin:0 auto;overflow:hidden}
+.cap{height:30px;background:var(--cap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#ccc}
+.cap .wb{display:flex;gap:16px;color:#999;font-size:13px}
+.win{display:flex;flex-direction:column;padding:14px 14px 12px;gap:10px}
+.hdr{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.hdr .tag{color:var(--muted);font-size:11px;max-width:430px}
+.agent{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px 4px 4px;min-width:280px;max-width:340px}
+.agent .who{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.agent .who .nm{text-transform:none;letter-spacing:0}
+.agent .say{color:var(--text);font-size:11.5px;line-height:1.35;min-height:31px}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tl{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.tl .l{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.tl .v{font-size:15px;font-weight:600;margin-top:2px}
+.tl .s{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.g{background:var(--green)}.a{background:var(--amber)}.n{background:#55555e}
+.chip{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;line-height:17px;vertical-align:2px;margin-left:6px}
+.chip.armed{background:var(--redfill);color:#fff;border:1px solid var(--redfill);font-weight:600;letter-spacing:.4px}
+.chip.held{background:transparent;color:#f0c27a;border:1px solid rgba(232,163,61,.45);letter-spacing:.4px}
+.banner{border:1px solid rgba(232,163,61,.45);background:rgba(232,163,61,.10);color:#f0c27a;border-radius:6px;padding:7px 10px}
+.hidden{display:none!important}
+.log{font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;padding:4px 0;height:132px;overflow:hidden}
+.ln{display:grid;grid-template-columns:62px 58px minmax(0,1fr);gap:8px;padding:2px 10px}
+.ln .tm{color:var(--muted)}.ln .lv{font-size:10.5px}.ln .ms{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv.READ{color:var(--muted)}.lv.AGENT,.lv.PLAN{color:#fff}.lv.WARN{color:var(--amber)}
+.notes{max-width:780px;margin:14px auto 0;color:var(--sub);padding-left:18px}
+.notes li{margin:4px 0}
+/* ninja motion (WPF: storyboards on the same properties) */
+.nj .ub2,.nj .eyes,.nj .pp,.nj .tails,.nj .spin,.nj .poof circle,.nj .whole,.nj .zz circle,.nj .glint{transform-box:fill-box}
+.nj .tails{transform-origin:0% 35%;animation:sway 2.8s ease-in-out infinite}
+.nj.t-wind .tails{animation:flutter .45s ease-in-out infinite}
+.nj.t-droop .tails{animation:sway 5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes flutter{0%,100%{transform:rotate(-2deg) scaleY(1)}50%{transform:rotate(2deg) scaleY(.82)}}
+.a-blink .eyes,.a-scan .eyes{transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+.a-scan .pp{animation:scan 1.7s ease-in-out infinite alternate}
+@keyframes scan{from{transform:translateX(-1.4px)}to{transform:translateX(1.4px)}}
+.nj .spin{transform-origin:center}
+.a-spin .spin{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.a-breathe .ub2{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(.9px)}}
+.a-breathe .zz circle{animation:zz 3s ease-in-out infinite}.a-breathe .zz circle:nth-child(2){animation-delay:.5s}.a-breathe .zz circle:nth-child(3){animation-delay:1s}
+@keyframes zz{0%,100%{opacity:.2}50%{opacity:1}}
+.a-poof .poof circle{transform-origin:center;animation:poof 1.8s ease-out infinite}
+@keyframes poof{0%{transform:scale(.5);opacity:.95}75%{transform:scale(1.25);opacity:0}100%{opacity:0}}
+.a-jump .whole{animation:hop 1.3s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-4px)}}
+.a-shake .ub2{animation:shake 2.6s infinite}
+@keyframes shake{0%,24%,100%{transform:translateX(0)}4%,12%,20%{transform:translateX(-1.1px)}8%,16%{transform:translateX(1.1px)}}
+.nj .glint{transform-origin:center;animation:twinkle 2.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(.5);opacity:.3}50%{transform:scale(1.1);opacity:1}}
+body.still .nj *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.nj *{animation:none!important}}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+@media (max-width:640px){.tiles3{grid-template-columns:1fr}.hdr{flex-direction:column}.agent{max-width:none;width:100%;min-width:0}.tile{width:calc(33.3% - 4px)}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p style="border:1px solid #34343c;background:#1d1d22;color:#a0a0a8;border-radius:6px;padding:6px 10px;margin:0 0 12px"><b style="color:#e6e6e6">Old reference</b>, kept for history. The chosen avatar is Kaze (D-037): <a href="../agent-avatar-kaze.html">agent-avatar-kaze.html</a>.</p>
+
+  <h1>Kage and Kaze</h1>
+  <p class="lead">Two ninja candidates for the agent avatar, side by side. <b>N1 Kage</b> is the first ninja with your two
+    changes: a katana on his back and a mask pulled up over the nose. <b>N2 Kaze</b> is a new, original ninja in a chibi
+    anime style. Both have the same nine moments and follow the client colour. Pick one (or keep
+    <a id="basicLink" href="agent-avatar.html">the basic set</a>). Kage as first drawn is kept on
+    <a id="kageLink" href="agent-avatar-ninja.html">his own page</a>. All data on this page is fake.</p>
+
+  <div class="pair">
+    <div class="card cand">
+      <div class="hh"><span class="id">N1</span><h3>Kage</h3><span class="sub">"shadow" &middot; hood, katana, pulled-up mask</span></div>
+      <div class="stage" id="hero-kage"></div>
+      <ol class="legend" id="legend-kage"></ol>
+      <div class="swatches" id="pal-kage"></div>
+    </div>
+    <div class="card cand">
+      <div class="hh"><span class="id">N2</span><h3>Kaze</h3><span class="sub">"wind" &middot; chibi anime ninja, lazy eyes, katana</span></div>
+      <div class="stage" id="hero-kaze"></div>
+      <ol class="legend" id="legend-kaze"></ol>
+      <div class="swatches" id="pal-kaze"></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <span class="lbl">Client colour</span>
+    <div class="sw" id="acc"></div>
+    <span class="opt" id="optKatana" role="checkbox" aria-checked="true" tabindex="0"><span class="cb on" id="cbKatana"></span>Katana</span>
+    <button class="btn" id="play">Play a session</button>
+    <span class="opt" id="optStill" role="checkbox" aria-checked="false" tabindex="0"><span class="cb" id="cbStill"></span>Still (as when minimized)</span>
+  </div>
+
+  <h2>The nine moments (click one to show it in the window)</h2>
+  <div class="card" id="moments">
+    <div class="rl"><b>N1 Kage</b></div><div class="tiles" id="grid-kage"></div>
+    <div class="rl"><b>N2 Kaze</b></div><div class="tiles" id="grid-kaze"></div>
+  </div>
+
+  <h2>In the window</h2>
+  <div class="frame">
+    <div class="cap"><span>NT8 Agent Bridge&nbsp;&nbsp;&nbsp;v0.1.0</span><span class="wb"><span>&#8212;</span><span>&#9633;</span><span>&#10005;</span></span></div>
+    <div class="win">
+      <div class="hdr">
+        <div>
+          <h1 style="font-size:16px">Agent Bridge</h1>
+          <div class="tag">Lets an AI agent read your charts, draw, change settings and draft plans. It never places, changes or cancels an order. Plans run only after you arm them here.</div>
+        </div>
+        <div class="agent">
+          <span id="winAv"></span>
+          <div>
+            <div class="who"><span class="dot g"></span><span id="winName">Kage</span> &middot; via <span class="nm">claude-code</span></div>
+            <div class="say" id="say"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:10px">
+        <div class="tiles3">
+          <div class="tl"><div class="l"><span class="dot g"></span>Agent</div><div class="v">Connected</div><div class="s" id="lastCall">MCP server &middot; last call 4 s ago</div></div>
+          <div class="tl"><div class="l"><span class="dot g" id="dData"></span>Charts</div><div class="v">3 of 4 ready</div><div class="s">MNQ 12-26 &middot; 5 Minute has no helper</div></div>
+          <div class="tl"><div class="l"><span class="dot n" id="dPlans"></span>Plans</div><div class="v" id="vPlans">No open plans</div><div class="s">Sim only &middot; ceiling 1 contract</div></div>
+        </div>
+        <div class="banner hidden" id="banner">Data connection lost at 10:41:07. 1 plan is on hold and will not trigger. Once the connection is back, open its card and click Continue (or Disarm).</div>
+      </div>
+      <div class="card"><div class="log" id="log"></div></div>
+    </div>
+  </div>
+
+  <ul class="notes">
+    <li><b>Katana:</b> both carry one, sheathed on the back, hilt over the left shoulder. It stays sheathed in every moment: the agent never trades, so the sword is never drawn. Steel and a dark scabbard with two cord bands in the client colour. Untick "Katana" to compare.</li>
+    <li><b>Kaze is original.</b> He borrows the chibi anime-ninja <i>style</i> of the picture you shared (big head, spiky hair, mask over the nose, relaxed eyes), not that character: no silver hair, no headband slanted over one eye, no green flak vest, no book, no village symbol, no special eye or scar. Black hair with one streak in the client colour, a slate vest with coloured piping, and our own two-candle plate. If the repo goes public, he must not read as a copy of an existing character (CLAUDE.md RULE 1 and RULE 4).</li>
+    <li><b>Red is never on either ninja.</b> In the Armed moment they crouch and watch; the red stays on the plan's ARMED chip (D-010). Amber appears only with a real warning (the "?" and the sweat drop).</li>
+    <li><b>No NinjaTrader logo, wordmark or exact brand colours:</b> the orange is our own (<span class="mono">#ff7a1a</span>) and follows the client colour, like the basic set.</li>
+    <li><b>WPF:</b> every part is an ellipse, a rounded rectangle or a short path, so both redraw as vector geometry with frozen brushes (DESIGN §6). Status: an idea for after phase 5 (design/ideas/agent-avatar.md).</li>
+  </ul>
+</div>
+
+<script>
+const ACCENTS = [["#ff7a1a","Orange (default)"],["#9d8cff","Violet"],["#3fb6b2","Teal"],["#8aa4c8","Slate"]];
+const K = { night:"#1a1a20", rim:"#4b4b57", deep:"#0c0c0f", fold:"#282832", skin:"#f0d0ae", skinShade:"#d6ab84", steel:"#b9bbc4",
+  steelDark:"#767883", wrap:"#3d3d48", eye:"#fbfbfd", eyeLine:"#c89f7a", pupil:"#1b130c", brow:"#2b1c11", hand:"#141418",
+  rod:"#6d5238", paper:"#ece2cb", ink:"#a8997a", smoke:"#3b3b45", grey:"#8a8a94", ok:"#3fb950", warn:"#e8a33d", text:"#e6e6e6",
+  mask:"#262b3b", maskRim:"#3b4254", maskFold:"#1c2130", crease:"#5f6985" };
+
+/* Pins: [n, target x, y, pin x, y] in the hero's coordinates. Legend: [name, text, new?]. */
+const CH = {
+  kage: { name:"Kage", suit:K.night, rim:K.rim, fold:K.fold, hand:K.hand, boot:"#2a2a33", brow:K.brow, split:true, moon:[100,13], arms:{},
+    pins:[[1,40,29,22,18],[2,60,22,60,4],[3,104,35,112,52],[4,46.5,43.5,18,50],[5,74,58,104,66],[6,51,68,18,64],
+          [7,74,84.5,104,79],[8,47,86,18,80],[9,50,108.5,22,106],[10,84,94,106,96]],
+    legend:[["Headband","cloth in the client colour (orange by default), with a stitched edge."],
+      ["Forehead plate","steel with four rivets. The emblem is two small candles, one filled and one hollow: our own mark, not a logo."],
+      ["Knot and tails","they sway when calm, stream in the wind when busy or alert, droop when idle or worried."],
+      ["Eyes","every expression lives here: open, narrowed, wide, closed, happy, with brows calm, focused, raised or sad."],
+      ["Mask","navy cloth pulled up over the nose, with a nose ridge and cheek folds. A faint crease shows the mouth.", true],
+      ["Collar","a crossed gi collar over a dark undershirt, under the hood."],
+      ["Sash","an obi in the client colour, with a bow and two hanging ends."],
+      ["Belt shuriken","steel. A larger one is his spinner while he works."],
+      ["Tabi","split-toe boots. Wrist wraps on both arms."],
+      ["Katana","sheathed on his back, hilt over the left shoulder, two cord bands in the client colour. Never drawn.", true]],
+    palette:() => [["Night", K.night], ["Mask", K.mask], ["Skin", K.skin], ["Steel", K.steel], ["Client colour", acc]] },
+  kaze: { name:"Kaze", suit:"#1d2130", rim:"#434a5e", fold:"#2a3042", hand:"#171b25", boot:"#262b38", brow:"#18181e", split:false, moon:[16,3],
+    guard:"#9ea2ad", vest:"#3a404e", vestDark:"#30353f", vestLine:"#4f5668", hair:"#2a2e3a", hairRim:"#555c72", hairLine:"#3d4354",
+    arms:{ hero:{L:[37,80,42,87],R:[89,65,85.5,52]} },
+    pins:[[1,52,13,34,-2],[2,64.5,27,100,-1],[3,97,32.5,113,46],[4,47,44.5,18,48],[5,46,58,18,62],[6,50,75,18,76],
+          [7,52,90,20,92],[8,88.5,59,106,63],[9,48,99,22,106],[10,84,94,106,80]],
+    legend:[["Hair","black and spiky, with one streak in the client colour."],
+      ["Headband","worn straight across the forehead, with the same steel two-candle plate as Kage."],
+      ["Knot and tails","the same moods as Kage's: sway, stream, droop."],
+      ["Eyes","lazy half-lids by default: calm, a little bored. Wide open on a fill, narrowed when he works."],
+      ["Mask","navy, pulled up over the nose, with a nose ridge and cheek folds; a crease shows the mouth."],
+      ["Vest","slate, zipped, with piping in the client colour, two chest pockets and a rolled collar."],
+      ["Belt and pouch","a dark belt with a steel buckle and a pouch on the right hip."],
+      ["Forearm guards","steel plates over the sleeves; dark gloves."],
+      ["Shin wraps","white wraps over dark boots."],
+      ["Katana","the same sword as Kage's, on his back. Never drawn."]],
+    palette:() => [["Hair", "#2a2e3a"], ["Suit", "#1d2130"], ["Vest", "#3a404e"], ["Mask", K.mask], ["Skin", K.skin], ["Client colour", acc]] }
+};
+
+const MOODS = {
+  idle:    {t:"Idle", w:"meditating between calls", pose:"sit", eyes:"closed", brows:"calm", mouth:"calm", tails:"droop", prop:"zz", anim:"breathe",
+            say:"Meditating. Ask me when you need me."},
+  reading: {t:"Reading", w:"bars, indicators, screenshot", pose:"stand", eyes:"open", dx:1.4, dy:1.2, brows:"calm", mouth:"flat", tails:"flow", prop:"tablet", anim:"scan",
+            say:"Reading MNQ 12-26 · 1 Minute: the last 200 bars.", log:["READ","get_bars  c1  MNQ 12-26 1 Minute  200 bars"]},
+  working: {t:"Working", w:"draws, sets a parameter", pose:"stand", eyes:"narrow", brows:"focus", mouth:"flat", tails:"wind", prop:"shuriken", anim:"spin",
+            say:"Drawing a zone on MNQ 12-26 · 5 Minute…", log:["AGENT","draw_zone  c2  20150.00 – 20140.00"]},
+  done:    {t:"Done", w:"the change went through", pose:"stand", eyes:"happy", brows:"up", mouth:"smile", tails:"flow", prop:"poof", badge:"check", anim:"poof",
+            say:"Done: zone AB_Z_0012 is on the chart.", log:["AGENT","draw_zone  AB_Z_0012 created"]},
+  draft:   {t:"Plan drafted", w:"hands you the scroll", pose:"stand", eyes:"open", brows:"calm", mouth:"smile", tails:"flow", prop:"scroll", anim:"blink",
+            say:"Plan p_0003 is a draft. Review it in the Plans tab; only you can arm it.", log:["AGENT","draft_plan  p_0003  rev 1  short, Sim101"]},
+  armed:   {t:"Armed", w:"crouched, watching the setup", pose:"crouch", eyes:"narrow", dx:1.8, brows:"focus", mouth:"flat", tails:"wind", prop:"glint", anim:"still",
+            say:"Watching the setup for p_0003 with you. The engine checks every condition.", log:["PLAN","p_0003 ARMED by you  (Sim101)"]},
+  fill:    {t:"Fill (Sim)", w:"plan triggered, order filled", pose:"jump", eyes:"wide", brows:"up", mouth:"o", tails:"wind", prop:"motion", badge:"bang", anim:"jump",
+            say:"p_0003 filled on Sim101: short 1, stop working at 20151.00.", log:["PLAN","p_0003 filled  short 1 @ 20138.25  stop 20151.00 working"]},
+  refused: {t:"Refused", w:"a WARN or ERROR answer", pose:"stand", eyes:"puzzled", brows:"raised", mouth:"wavy", tails:"flow", prop:"scratch", badge:"q", anim:"blink",
+            say:"Refused: INDICATOR_CHANGED (the EMA moved). Reading the chart again.", log:["WARN","set_indicator_parameter  409 INDICATOR_CHANGED"]},
+  worried: {t:"Worried", w:"connection lost, plan on hold", pose:"stand", eyes:"open", dy:.6, brows:"sad", mouth:"wavy", tails:"droop", prop:"drop", anim:"shake",
+            say:"Data dropped at 10:41:07. p_0003 is on hold: see the banner.", log:["WARN","Data connection lost  10:41:07  p_0003 held"]},
+  hero:    {pose:"stand", eyes:"open", brows:"calm", mouth:"smile", tails:"flow", prop:"", anim:"blink"}
+};
+const ORDER = ["idle","reading","working","done","draft","armed","fill","refused","worried"];
+const PLAY = ["idle","reading","working","done","draft","armed","worried","armed","fill","refused","idle"];
+const DY = {stand:0, sit:7, crouch:9, jump:-9};
+/* Arms: [elbow control x, y, hand x, y] from the shoulders L(45,70) R(75,70), in upper-body coordinates. */
+const ARMS = {
+  hero:{L:[37,80,42,87],R:[83,80,78,87]},       idle:{L:[35,81,42,91],R:[85,81,78,91]},
+  reading:{L:[38,81,46,79.5],R:[82,81,74,79.5]}, working:{L:[37,79,43.5,86],R:[88,64,87,50]},
+  done:{L:[37,79,42.5,86.5],R:[89,66,85,53.5]},  draft:{L:[36,79,37.7,81],R:[84,79,82.3,81]},
+  armed:{L:[34,86,38,98.5],R:[83,80,76,78]},      fill:{L:[34,64,33,52],R:[86,64,87,52]},
+  refused:{L:[37,79,42.5,86.5],R:[93,52,84.5,32.5]}, worried:{L:[34,86,25,95],R:[73,82,66,77],point:[-5.5,4.2]}
+};
+
+let acc = ACCENTS[0][0], katanaOn = true, winCh = "kage", winMood = "idle", timer = null, still = false;
+const LOG = [["14:29:00", "READ", "bridge_status  ok  (client claude-code)"]];
+
+const f = n => +n.toFixed(2);
+function star(cx, cy, r, cls) {
+  let p = "";
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI / 4 * i - Math.PI / 2, rr = i % 2 === 0 ? r : r * 0.32;
+    p += (i ? "L" : "M") + f(cx + rr * Math.cos(a)) + " " + f(cy + rr * Math.sin(a)) + " ";
+  }
+  return `<g class="${cls || ""}"><path d="${p}Z" fill="${K.steel}" stroke="${K.steelDark}" stroke-width=".6"/><circle cx="${cx}" cy="${cy}" r="${f(r * .17)}" fill="${K.deep}"/></g>`;
+}
+function thick(d, w, c) {
+  return `<path d="${d}" fill="none" stroke="${c.rim}" stroke-width="${w + 1.8}" stroke-linecap="round" stroke-linejoin="round"/>` +
+         `<path d="${d}" fill="none" stroke="${c.suit}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function foot(x, y, flip, c) {
+  const s = flip ? 2 : -2;
+  return `<path d="M${x - 6.5} ${y - 3} h13 v3.2 q0 2.3 -2.3 2.3 h-8.4 q-2.3 0 -2.3 -2.3 z" fill="${c.boot}" stroke="${c.rim}" stroke-width=".8"/>` +
+         (c.split ? `<line x1="${x + s}" y1="${y - 2.6}" x2="${x + s}" y2="${y + 2.3}" stroke="#121216" stroke-width=".9"/>` : "");
+}
+/* Kaze's shin wrap: the lower part of a shin segment (knee → ankle), in white with two cross lines. */
+function shinWrap(x1, y1, x2, y2, w) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  const a = [x1 + (x2 - x1) * .35, y1 + (y2 - y1) * .35], b = [x2 + ux * 2.5, y2 + uy * 2.5], px = -uy * w / 2, py = ux * w / 2;
+  let s = `<path d="M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}" stroke="#dcdde3" stroke-width="${w}"/>`;
+  [.3, .64].forEach(t => {
+    const cx = a[0] + (b[0] - a[0]) * t, cy = a[1] + (b[1] - a[1]) * t;
+    s += `<path d="M${f(cx - px - ux)} ${f(cy - py - uy)} L${f(cx + px + ux)} ${f(cy + py + uy)}" stroke="#9fa3b0" stroke-width=".7"/>`;
+  });
+  return s;
+}
+function legs(pose, c) {
+  const w = !c.split;
+  switch (pose) {
+    case "sit": return `<path d="M33 97 Q60 87 87 97 Q90 105 81 107.5 Q60 111 39 107.5 Q30 105 33 97 Z" fill="${c.suit}" stroke="${c.rim}" stroke-width="1.1"/>` +
+      `<path d="M42 101 Q60 95 78 103" fill="none" stroke="${c.fold}" stroke-width="1.4"/>` + foot(38, 106, false, c) + foot(82, 106, true, c);
+    case "crouch": return thick("M51 97 L39 100.5 L45 104.5", 9.5, c) + thick("M69 97 L81 99.5 L75 104.5", 9.5, c) +
+      (w ? shinWrap(39, 100.5, 45, 104.5, 9) + shinWrap(81, 99.5, 75, 104.5, 9) : "") + foot(46, 107.5, false, c) + foot(74, 107.5, true, c);
+    case "jump": return thick("M51 80 L43.5 88 L50 93.5", 9, c) + thick("M69 80 L76.5 87 L70 92.5", 9, c) +
+      (w ? shinWrap(43.5, 88, 50, 93.5, 8.5) + shinWrap(76.5, 87, 70, 92.5, 8.5) : "") + foot(51, 96.5, false, c) + foot(69, 95.5, true, c);
+    default: return thick("M52.5 88 L52.5 101", 10, c) + thick("M67.5 88 L67.5 101", 10, c) +
+      (w ? shinWrap(52.5, 88, 52.5, 101, 9.6) + shinWrap(67.5, 88, 67.5, 101, 9.6) : "") + foot(52, 107.5, false, c) + foot(68, 107.5, true, c);
+  }
+}
+function torsoKage(c) {
+  return `<path d="M41 74 Q41 66 49 64.5 L71 64.5 Q79 66 79 74 L77.5 90 Q60 94.5 42.5 90 Z" fill="${c.suit}" stroke="${c.rim}" stroke-width="1.2"/>` +
+    `<path d="M53.5 64.8 L60 73.5 L66.5 64.8 Z" fill="${K.deep}"/><path d="M51.5 65 L60 76.5 L68.5 65" fill="none" stroke="#35353f" stroke-width="1.5"/>` +
+    `<path d="M44 72 Q46 80 44.5 86" fill="none" stroke="${c.fold}" stroke-width="1.2"/><path d="M76 72 Q74 80 75.5 86" fill="none" stroke="${c.fold}" stroke-width="1.2"/>` +
+    `<path d="M42 81.5 Q60 86 78 81.5 L77.6 88.5 Q60 93 42.4 88.5 Z" fill="${acc}"/>` +
+    `<path d="M42.4 86.4 Q60 90.9 77.6 86.4 L77.6 88.5 Q60 93 42.4 88.5 Z" fill="#000" opacity=".25"/>` +
+    `<path d="M43 83.4 Q60 87.9 77 83.4" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".6" stroke-dasharray="1.4 1.8"/>` +
+    `<path d="M67.8 87.2 q-1.2 5 .8 9.6" fill="none" stroke="${acc}" stroke-width="2" stroke-linecap="round"/><path d="M69.4 87.2 q2 4.6 .6 9" fill="none" stroke="${acc}" stroke-width="2" stroke-linecap="round"/>` +
+    `<path d="M68.5 85.6 l-4.2 -3.3 l.1 7.5 z" fill="${acc}" stroke="#00000066" stroke-width=".5"/><path d="M68.5 85.6 l4.3 -3.6 l.4 7.8 z" fill="${acc}" stroke="#00000066" stroke-width=".5"/>` +
+    `<circle cx="68.5" cy="85.8" r="1.6" fill="${acc}" stroke="#00000077" stroke-width=".5"/>` + star(49, 85.6, 3.5, "");
+}
+function torsoKaze(c) {
+  return `<path d="M41 74 Q41 66 49 64.5 L71 64.5 Q79 66 79 74 L77.5 90 Q60 94.5 42.5 90 Z" fill="${c.suit}" stroke="${c.rim}" stroke-width="1.2"/>` +
+    `<path d="M42.8 73.5 Q43 66.8 49.8 65.3 L70.2 65.3 Q77 66.8 77.2 73.5 L76.3 87 Q60 90.5 43.7 87 Z" fill="${c.vest}" stroke="${c.vestLine}" stroke-width=".7"/>` +
+    [46, 65.4].map(x => `<rect x="${x}" y="71" width="8.6" height="7.4" rx="1.1" fill="${c.vestDark}" stroke="${c.vestLine}" stroke-width=".6"/>` +
+      `<path d="M${x} 73.3 H${f(x + 8.6)}" stroke="${c.vestLine}" stroke-width=".7"/><circle cx="${f(x + 4.3)}" cy="74.4" r=".6" fill="${K.steel}"/>`).join("") +
+    `<path d="M58.4 66 V88.5 M61.6 66 V88.5" stroke="${acc}" stroke-width=".85"/>` +
+    `<path d="M60 66 V89" stroke="#1d212b" stroke-width="1.8"/><path d="M60 66 V89" stroke="#7a8192" stroke-width=".7" stroke-dasharray=".7 .7"/>` +
+    `<rect x="58.9" y="69" width="2.2" height="3.4" rx=".7" fill="${K.steel}"/>` +
+    `<path d="M42.2 84.2 Q60 88.6 77.8 84.2 L77.5 89.6 Q60 94 42.5 89.6 Z" fill="#101218" stroke="${c.rim}" stroke-width=".6"/>` +
+    `<rect x="57.2" y="86.9" width="5.6" height="4.4" rx=".8" fill="none" stroke="${K.steel}" stroke-width="1.1"/>` +
+    `<rect x="68" y="86.2" width="8" height="7.6" rx="1.6" fill="#2b303d" stroke="${c.vestLine}" stroke-width=".7"/>` +
+    `<path d="M68 89.2 Q72 91 76 89.2" fill="none" stroke="#1a1d26" stroke-width="1"/><circle cx="72" cy="90.1" r=".7" fill="${K.steel}"/>`;
+}
+function eye(kind, cx, cy, dx, dy, lazy) {
+  if (kind === "open" && lazy) {
+    const py = cy + 1 + dy * .4;
+    return `<ellipse cx="${cx}" cy="${f(cy + .3)}" rx="4.4" ry="4.3" fill="${K.eye}" stroke="${K.eyeLine}" stroke-width=".5"/>` +
+      `<g class="pp"><circle cx="${f(cx + dx)}" cy="${f(py)}" r="2.5" fill="${K.pupil}"/><circle cx="${f(cx + dx + .9)}" cy="${f(py - .8)}" r=".8" fill="#fff"/></g>` +
+      `<path d="M${f(cx - 5)} ${f(cy - 4.8)} H${f(cx + 5)} V${f(cy + .2)} Q${cx} ${f(cy - 1.3)} ${f(cx - 5)} ${f(cy + .2)} Z" fill="${K.skin}"/>` +
+      `<path d="M${f(cx - 4.9)} ${f(cy + .1)} Q${cx} ${f(cy - 1.4)} ${f(cx + 4.9)} ${f(cy + .1)}" fill="none" stroke="${K.pupil}" stroke-width="1.5" stroke-linecap="round"/>`;
+  }
+  switch (kind) {
+    case "closed": return `<path d="M${cx - 4} ${cy - .5} Q${cx} ${cy + 3} ${cx + 4} ${cy - .5}" fill="none" stroke="${K.pupil}" stroke-width="1.6" stroke-linecap="round"/>`;
+    case "happy": return `<path d="M${cx - 4} ${f(cy + 1.6)} Q${cx} ${f(cy - 3.6)} ${cx + 4} ${f(cy + 1.6)}" fill="none" stroke="${K.pupil}" stroke-width="1.7" stroke-linecap="round"/>`;
+    case "narrow": return `<ellipse cx="${cx}" cy="${f(cy + .6)}" rx="4.4" ry="2.1" fill="${K.eye}" stroke="${K.eyeLine}" stroke-width=".5"/>` +
+      `<ellipse cx="${f(cx + dx)}" cy="${f(cy + .6)}" rx="2.1" ry="1.9" fill="${K.pupil}"/><path d="M${f(cx - 4.8)} ${f(cy - 1.2)} L${f(cx + 4.8)} ${f(cy - 1.2)}" stroke="${K.skinShade}" stroke-width="1.1"/>`;
+    case "wide": return `<ellipse cx="${cx}" cy="${cy}" rx="5" ry="5.3" fill="${K.eye}" stroke="${K.eyeLine}" stroke-width=".5"/><circle cx="${f(cx + dx)}" cy="${f(cy + dy)}" r="1.9" fill="${K.pupil}"/>`;
+    default: return `<ellipse cx="${cx}" cy="${cy}" rx="4.3" ry="4.7" fill="${K.eye}" stroke="${K.eyeLine}" stroke-width=".5"/>` +
+      `<g class="pp"><circle cx="${f(cx + dx)}" cy="${f(cy + dy)}" r="2.5" fill="${K.pupil}"/><circle cx="${f(cx + dx + .9)}" cy="${f(cy + dy - 1)}" r=".85" fill="#fff"/></g>`;
+  }
+}
+function eyes(m, lx, rx, cy, lazy) {
+  const k = m.eyes, L = k === "puzzled" ? "open" : k, R = k === "puzzled" ? "narrow" : k, dx = m.dx || 0, dy = m.dy || 0;
+  return `<g class="eyes">${eye(L, lx, cy, dx, dy, lazy)}${eye(R, rx, cy, dx, dy, lazy)}</g>`;
+}
+const BROWS = {
+  calm:["M46.8 37.6 Q51 36.4 55.2 37.6","M64.8 37.6 Q69 36.4 73.2 37.6"], focus:["M46.8 36.3 L55.2 38.4","M64.8 38.4 L73.2 36.3"],
+  up:["M46.8 36.4 Q51 34.8 55.2 36.4","M64.8 36.4 Q69 34.8 73.2 36.4"], sad:["M46.8 38.4 L55.2 36.3","M64.8 36.3 L73.2 38.4"],
+  raised:["M46.8 37.6 Q51 36.4 55.2 37.6","M64.8 36.2 Q69 34.6 73.2 36.4"]
+};
+function brows(m, oy, col) {
+  return `<g transform="translate(0 ${oy})">` + (BROWS[m.brows] || BROWS.calm).map(d =>
+    `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>`).join("") + `</g>`;
+}
+function mouth(kind, col) {
+  if (kind === "o") return `<ellipse cx="60" cy="59.3" rx="1.9" ry="2.2" fill="none" stroke="${col}" stroke-width="1.3"/>`;
+  const d = {flat:"M56.5 59 L63.5 59", smile:"M55.5 58 Q60 61.6 64.5 58", wavy:"M55 59 Q57.5 57.2 60 59 Q62.5 60.8 65 59"}[kind] || "M56 59 L64 59";
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+/* The mask pulled up over the nose (both): cloth, nose ridge, cheek folds, mouth crease. */
+function mask(d, m) {
+  return `<path d="${d}" fill="${K.mask}" stroke="${K.maskRim}" stroke-width=".8" stroke-linejoin="round"/>` +
+    `<path d="M58 51.2 Q60 48.6 62 51.2" fill="none" stroke="#48506a" stroke-width="1.1" stroke-linecap="round"/>` +
+    `<path d="M61.7 51.5 Q62.9 52.7 62 53.7" fill="none" stroke="${K.maskFold}" stroke-width=".9" stroke-linecap="round"/>` +
+    `<path d="M41.5 53.5 Q43.8 57.6 47.6 60.2" fill="none" stroke="${K.maskFold}" stroke-width="1.2" stroke-linecap="round"/>` +
+    `<path d="M78.5 53.5 Q76.2 57.6 72.4 60.2" fill="none" stroke="${K.maskFold}" stroke-width="1.2" stroke-linecap="round"/>` +
+    mouth(m.mouth, K.crease);
+}
+function band(d, shade, stitch) {
+  return `<path d="${d}" fill="${acc}"/><path d="${shade}" fill="#000" opacity=".22"/>` +
+    `<path d="${stitch}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width=".55" stroke-dasharray="1.4 1.8"/>`;
+}
+function plate(dy) {
+  return `<g transform="translate(0 ${dy})"><rect x="51.5" y="21.6" width="17" height="10.4" rx="2" fill="${K.steel}" stroke="${K.steelDark}" stroke-width=".8"/>` +
+    [[53.2, 23.3], [66.8, 23.3], [53.2, 30.3], [66.8, 30.3]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r=".55" fill="${K.steelDark}"/>`).join("") +
+    `<line x1="57.3" y1="23" x2="57.3" y2="30.8" stroke="${K.night}" stroke-width=".7"/><rect x="56.1" y="24.8" width="2.4" height="4.4" fill="${K.night}"/>` +
+    `<line x1="62.7" y1="23.6" x2="62.7" y2="30.4" stroke="${K.night}" stroke-width=".7"/><rect x="61.5" y="25.6" width="2.4" height="3.2" fill="${K.steel}" stroke="${K.night}" stroke-width=".8"/></g>`;
+}
+const TAILS = {
+  flow:["M90 31 C97 28.5 103 33.5 111 30 L111.5 33.5 C104 37.5 97 33 90.2 34.8 Z","M89.8 34 C95.5 37.5 100 42.5 106.5 43 L105.2 46 C98.5 44.5 94 39.5 89.2 36.5 Z"],
+  wind:["M90 31 C98 30 105 31.5 113 29.5 L113.5 33 C105 35 98 33.5 90.2 34.8 Z","M89.8 34 C97 35.5 104 37.5 111 36.5 L110.8 40 C103 40.5 96.5 38.5 89.2 36.5 Z"],
+  droop:["M90 31 C94 34 95 41 93 48 L90.4 47.4 C92 41 91 36.5 89.4 34.2 Z","M89.6 34.4 C91 39 90 45 87.5 50 L85.2 48.8 C87.4 44.5 88.2 39.5 88.6 36.4 Z"]
+};
+function knot(dx, m) {
+  return `<g transform="translate(${dx} 0)"><g class="tails">${(TAILS[m.tails] || TAILS.flow).map(d => `<path d="${d}" fill="${acc}" stroke="#00000055" stroke-width=".5"/>`).join("")}</g>` +
+    `<path d="M85.2 29.2 Q90.6 28.6 91 32.6 Q90.4 36.8 85.4 36.2 Z" fill="${acc}" stroke="#00000066" stroke-width=".5"/></g>`;
+}
+function headKage(m, c) {
+  return `<g class="head">` +
+    `<path d="M46 60 Q60 68 74 60 L73 66.5 Q60 70.5 47 66.5 Z" fill="${c.suit}"/>` +
+    `<ellipse cx="60" cy="40" rx="28" ry="26" fill="${c.suit}" stroke="${c.rim}" stroke-width="1.3"/>` +
+    `<path d="M36.5 31 Q44 17.5 59 15.8" fill="none" stroke="#34343e" stroke-width="2.4" stroke-linecap="round"/>` +
+    `<path d="M34.5 50 Q36.5 58 44 63" fill="none" stroke="${c.fold}" stroke-width="1.3"/><path d="M85.5 50 Q83.5 58 76 63" fill="none" stroke="${c.fold}" stroke-width="1.3"/>` +
+    `<rect x="37.5" y="34" width="45" height="18.5" rx="9.2" fill="${K.skin}"/>` +
+    `<path d="M41 36.4 Q60 32.6 79 36.4" fill="none" stroke="${K.skinShade}" stroke-width="1.8" opacity=".75"/>` +
+    eyes(m, 51, 69, 43.5, false) + brows(m, 0, c.brow) +
+    mask("M37 48.2 Q48 50.6 55.5 50 Q60 46.6 64.5 50 Q72 50.6 83 48.2 L82.2 56 Q72 67.5 60 68 Q48 67.5 37.8 56 Z", m) +
+    band("M32.5 30.5 Q60 18.5 87.5 30.5 L87 37 Q60 26 33 37 Z", "M33 35 Q60 24 87 35 L87 37 Q60 26 33 37 Z", "M34 33.2 Q60 22.3 86 33.2") +
+    plate(0) + knot(0, m) + `</g>`;
+}
+function hair(c) {
+  return `<path d="M33 37 L28 27 L37.5 27.5 L35.5 15 L45.5 21 L49.5 7 L57 17 L65.5 5.5 L69.5 17 L81 9 L80.5 20.5 L95 15 L88.5 27 L99 30 L86 34.5 L84 38 Q60 24 33 37 Z" fill="${c.hair}" stroke="${c.hairRim}" stroke-width="1.1" stroke-linejoin="round"/>` +
+    `<path d="M45.5 21 L49.5 7 L57 17 L52.8 22.4 Z" fill="${acc}"/>` +
+    `<path d="M37.5 27.5 L42.5 25.4 M57 17 L60.5 21.6 M65.5 5.5 L65 14 M69.5 17 L68.4 22 M81 9 L77.5 17 M80.5 20.5 L76.6 24.4 M88.5 27 L83.5 28.6" fill="none" stroke="${c.hairLine}" stroke-width=".9" stroke-linecap="round"/>` +
+    `<path d="M36.6 35.2 L38.4 42.4 L41.4 36 Z" fill="${c.hair}"/><path d="M83.4 35.2 L81.6 42.4 L78.6 36 Z" fill="${c.hair}"/>`;
+}
+function headKaze(m, c) {
+  const ear = (x, s) => `<ellipse cx="${x}" cy="46.6" rx="2.8" ry="3.9" fill="${K.skin}" stroke="${K.skinShade}" stroke-width=".6"/>` +
+    `<path d="M${f(x + s)} 44.8 q${f(s * .9)} 1.8 0 3.6" fill="none" stroke="${K.skinShade}" stroke-width=".7"/>`;
+  return `<g class="head">` +
+    `<rect x="53" y="58" width="14" height="11" fill="${K.mask}"/>` + ear(37.6, -1) + ear(82.4, 1) +
+    `<ellipse cx="60" cy="44" rx="22.5" ry="20.5" fill="${K.skin}"/>` +
+    `<path d="M40.5 36.8 Q60 30.2 79.5 36.8" fill="none" stroke="${K.skinShade}" stroke-width="1.8" opacity=".7"/>` +
+    eyes(m, 51.5, 68.5, 44.2, true) + brows(m, .8, c.brow) +
+    mask("M37.65 48.4 Q49 50.6 55.5 49.8 Q60 46.4 64.5 49.8 Q71 50.6 82.35 48.4 A22.9 20.9 0 0 1 37.65 48.4 Z", m) +
+    hair(c) +
+    band("M37 28 Q60 19.5 83 28 L83 35 Q60 26.5 37 35 Z", "M37 33 Q60 24.5 83 33 L83 35 Q60 26.5 37 35 Z", "M38 30.9 Q60 22.4 82 30.9") +
+    plate(-.7) + knot(-6, m) + `</g>`;
+}
+function collarKaze(c) {
+  return `<path d="M44.5 62.8 Q60 69.5 75.5 62.8 L77 67.8 Q60 75 43 67.8 Z" fill="${c.vest}" stroke="${c.rim}" stroke-width=".8" stroke-linejoin="round"/>` +
+    `<path d="M43.6 67.4 Q60 74.4 76.4 67.4" fill="none" stroke="${acc}" stroke-width=".9"/>` +
+    `<path d="M50 66 Q60 70.4 70 66" fill="none" stroke="${c.vestDark}" stroke-width="1"/>`;
+}
+function arm(side, a, point, c) {
+  const [sx, sy] = side === "L" ? [45, 70] : [75, 70];
+  const [cx, cy, hx, hy] = a;
+  const q = (t, p0, p1, p2) => (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * p1 + t * t * p2;
+  const at = t => [f(q(t, sx, cx, hx)), f(q(t, sy, cy, hy))];
+  const d = `M${sx} ${sy} Q${cx} ${cy} ${hx} ${hy}`;
+  let s = `<path d="${d}" fill="none" stroke="${c.rim}" stroke-width="8.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c.suit}" stroke-width="7" stroke-linecap="round"/>`;
+  if (c.guard) {
+    const g1 = at(.5), g2 = at(.86);
+    s += `<path d="M${g1[0]} ${g1[1]} L${g2[0]} ${g2[1]}" stroke="${c.guard}" stroke-width="7.4" stroke-linecap="round"/>` +
+         `<path d="M${g1[0]} ${g1[1]} L${g2[0]} ${g2[1]}" stroke="#6f7380" stroke-width=".7"/>`;
+  } else {
+    const w1 = at(.72), w2 = at(.9);
+    s += `<path d="M${w1[0]} ${w1[1]} L${w2[0]} ${w2[1]}" stroke="${K.wrap}" stroke-width="7.2"/>`;
+  }
+  if (point) s += `<path d="M${hx} ${hy} l${point[0]} ${point[1]}" stroke="${c.rim}" stroke-width="3.4" stroke-linecap="round"/><path d="M${hx} ${hy} l${point[0]} ${point[1]}" stroke="${c.hand}" stroke-width="2.2" stroke-linecap="round"/>`;
+  return s + `<circle cx="${hx}" cy="${hy}" r="4.3" fill="${c.hand}" stroke="${c.rim}" stroke-width=".9"/>`;
+}
+/* Sheathed katana on the back: hilt over the left shoulder, scabbard behind the body down to the right hip. */
+function katana(c) {
+  let cord = "";
+  for (let i = 0; i < 4; i++) { const x = 1.2 + i * 3.4; cord += `M${f(x)} -1.9 L${f(x + 3.4)} 1.9 M${f(x)} 1.9 L${f(x + 3.4)} -1.9 `; }
+  return `<g transform="translate(13 23) rotate(45)">` +
+    `<rect x="-1.6" y="-2.1" width="2.4" height="4.2" rx=".8" fill="${K.steel}" stroke="${K.steelDark}" stroke-width=".5"/>` +
+    `<rect x=".4" y="-1.9" width="14.4" height="3.8" rx=".6" fill="#d9d2c1"/>` +
+    `<path d="${cord}" stroke="#2a2a33" stroke-width=".8"/>` +
+    `<rect x="14.8" y="-3.7" width="1.9" height="7.4" rx=".6" fill="#9aa0ad" stroke="${K.steelDark}" stroke-width=".5"/>` +
+    `<rect x="16.7" y="-2.3" width="2.4" height="4.6" fill="${K.steel}"/>` +
+    `<rect x="19.1" y="-2.5" width="85" height="5" rx="2" fill="#121218" stroke="${c.rim}" stroke-width=".8"/>` +
+    `<rect x="20.4" y="-2.5" width="1.3" height="5" fill="${acc}"/><rect x="22.8" y="-2.5" width="1.3" height="5" fill="${acc}"/>` +
+    `<rect x="100.2" y="-2.5" width="3.9" height="5" rx="1.8" fill="${K.steelDark}"/></g>`;
+}
+function propBehind(m) {
+  if (m.prop === "tablet") {
+    let c = `<rect x="44.5" y="70.5" width="31" height="17.5" rx="2.4" fill="#0d0d11" stroke="${K.rim}" stroke-width=".9"/>`;
+    [[49, 79, 83], [54.8, 77, 81.5], [60.6, 76, 79.5], [66.4, 73.5, 77.5]].forEach(([x, top, bot], i) => {
+      c += `<line x1="${x}" y1="${top - 1.5}" x2="${x}" y2="${bot + 1.5}" stroke="${K.grey}" stroke-width=".6"/>` +
+           `<rect x="${x - 1.2}" y="${top}" width="2.4" height="${f(bot - top)}" fill="${i % 2 ? "#d0d0d6" : K.grey}"/>`;
+    });
+    return c + `<path d="M46.5 84 L73.5 75" stroke="${acc}" stroke-width=".7" stroke-dasharray="1.6 1.2"/>`;
+  }
+  if (m.prop === "scroll") {
+    return `<rect x="39" y="74.5" width="42" height="13" fill="${K.paper}"/>` +
+      [77.5, 80, 82.5].map((y, i) => `<line x1="43" y1="${y}" x2="${i === 2 ? 55 : 76}" y2="${y}" stroke="${K.ink}" stroke-width=".9"/>`).join("") +
+      `<circle cx="66" cy="84.2" r="2.6" fill="${acc}"/><circle cx="66" cy="84.2" r="1.4" fill="none" stroke="#00000055" stroke-width=".6"/>` +
+      `<rect x="35.5" y="72.8" width="4.4" height="16.4" rx="2.2" fill="${K.rod}"/><rect x="80.1" y="72.8" width="4.4" height="16.4" rx="2.2" fill="${K.rod}"/>`;
+  }
+  return "";
+}
+function propFront(m) {
+  switch (m.prop) {
+    case "shuriken": return `<path d="M78.5 34 A11.5 11.5 0 0 1 97.5 34" fill="none" stroke="#6e6e78" stroke-width=".9" opacity=".7"/>` + star(88, 40.5, 7.5, "spin");
+    case "glint": return `<path class="glint" d="M76.5 36 l.9 2.1 2.1 .9 -2.1 .9 -.9 2.1 -.9 -2.1 -2.1 -.9 2.1 -.9 z" fill="#fff"/>`;
+    case "drop": return `<path d="M91 19 Q95 25 95 28 A4 4 0 0 1 87 28 Q87 25 91 19 Z" fill="${K.warn}"/>`;
+    case "scratch": return `<path d="M88 24 q2 -2 4 0 M90 20 q2 -2 4 0" fill="none" stroke="#8a8a94" stroke-width=".9" stroke-linecap="round"/>`;
+    default: return "";
+  }
+}
+function world(m) {
+  if (m.prop === "poof") return `<g class="poof">${[[40, 105, 5.5], [47.5, 109.5, 4], [72.5, 109.5, 4], [80, 105, 5.5]].map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${K.smoke}" opacity=".85"/>`).join("")}</g>`;
+  if (m.prop === "motion") return [46, 60, 74].map((x, i) => `<line x1="${x}" y1="${100 + (i === 1 ? 2 : 0)}" x2="${x}" y2="${108 + (i === 1 ? 2 : 0)}" stroke="#6e6e78" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`).join("");
+  return "";
+}
+function badge(m) {
+  switch (m.badge) {
+    case "check": return `<circle cx="106" cy="14" r="7" fill="none" stroke="${K.ok}" stroke-width="1.8"/><path d="M102.4 14.4 L105.2 17.2 L110 11.6" fill="none" stroke="${K.ok}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case "bang": return `<rect x="104.3" y="3" width="3.4" height="12" rx="1.5" fill="${K.text}"/><circle cx="106" cy="19.5" r="1.9" fill="${K.text}"/>`;
+    case "q": return `<path d="M101.5 8 Q101.5 3 106.5 3 Q111.5 3 111.5 7.5 Q111.5 10.5 108 12 Q106.5 12.8 106.5 15" fill="none" stroke="${K.warn}" stroke-width="2.3" stroke-linecap="round"/><circle cx="106.5" cy="19.5" r="1.7" fill="${K.warn}"/>`;
+    default:
+      if (m.prop === "zz") return `<g class="zz"><circle cx="95" cy="13" r="1.3" fill="${K.grey}"/><circle cx="100" cy="8.5" r="1.7" fill="${K.grey}"/><circle cx="105.5" cy="4" r="2.1" fill="${K.grey}"/></g>`;
+      return "";
+  }
+}
+function pins(P) {
+  return P.filter(p => katanaOn || p[0] !== 10).map(([n, tx, ty, px, py]) => `<line x1="${tx}" y1="${ty}" x2="${px}" y2="${py}" stroke="#8a8a94" stroke-width=".55"/>` +
+    `<circle cx="${tx}" cy="${ty}" r="1" fill="#e6e6e6"/><circle cx="${px}" cy="${py}" r="4.4" fill="#2a2a31" stroke="#8a8a94" stroke-width=".6"/>` +
+    `<text x="${px}" y="${f(py + 1.9)}" text-anchor="middle" font-family="Segoe UI,system-ui,sans-serif" font-size="5.4" font-weight="600" fill="#e6e6e6">${n}</text>`).join("");
+}
+function ninja(id, moodId, size, opts) {
+  const c = CH[id], m = MOODS[moodId], dy = DY[m.pose], arms = c.arms[moodId] || ARMS[moodId] || ARMS.hero, hero = opts && opts.hero;
+  const vb = hero ? "8 -8 112 128" : "0 -8 120 128", h = f(size * 128 / (hero ? 112 : 120));
+  const up = s => `<g transform="translate(0 ${dy})">${s}</g>`;
+  const backdrop = hero
+    ? `<circle cx="${c.moon[0]}" cy="${c.moon[1]}" r="7.5" fill="#2c2c35"/><circle cx="${c.moon[0] + 3.2}" cy="${c.moon[1] - 2.2}" r="6.6" fill="#17171c"/>`
+    : `<circle cx="60" cy="62" r="50" fill="#1c1c22" opacity=".9"/><circle cx="60" cy="62" r="37" fill="#212129" opacity=".7"/>`;
+  const kaze = id === "kaze";
+  return `<svg class="nj a-${m.anim} t-${m.tails}" viewBox="${vb}" width="${size}" height="${h}" role="img" aria-label="${c.name}${m.t ? ": " + m.t : ""}">` +
+    backdrop + `<ellipse cx="60" cy="112" rx="${m.pose === "jump" ? 17 : 26}" ry="3.6" fill="#000" opacity="${m.pose === "jump" ? .3 : .5}"/>` + world(m) +
+    `<g class="whole">` + (katanaOn ? up(katana(c)) : "") + legs(m.pose, c) +
+    up(`<g class="ub2">` + (kaze ? torsoKaze(c) + headKaze(m, c) + collarKaze(c) : torsoKage(c) + headKage(m, c)) +
+      propBehind(m) + arm("L", arms.L, arms.point, c) + arm("R", arms.R, null, c) + propFront(m) + `</g>`) +
+    `</g>` + badge(m) + (hero ? pins(c.pins) : "") + `</svg>`;
+}
+
+function drawHeroes() {
+  ["kage", "kaze"].forEach(id => {
+    const c = CH[id];
+    document.getElementById("hero-" + id).innerHTML = ninja(id, "hero", 320, { hero: true });
+    document.getElementById("legend-" + id).innerHTML = c.legend.map((l, i) =>
+      `<li class="${i === 9 && !katanaOn ? "off" : ""}"><span class="n">${i + 1}</span><span><b>${l[0]}</b>${l[2] ? '<em class="new">new</em>' : ""} <span class="t">${l[1]}</span></span></li>`).join("");
+    document.getElementById("pal-" + id).innerHTML = c.palette().map(p => `<span class="sw1"><i style="background:${p[1]}"></i>${p[0]} <span class="mono">${p[1]}</span></span>`).join("");
+  });
+}
+
+function drawGrid() {
+  ["kage", "kaze"].forEach(id => {
+    document.getElementById("grid-" + id).innerHTML = ORDER.map(k =>
+      `<div class="tile${id === winCh && k === winMood ? " on" : ""}" tabindex="0" role="button" data-ch="${id}" data-m="${k}">${ninja(id, k, 76)}<div class="t">${MOODS[k].t}</div><div class="w">${MOODS[k].w}</div></div>`).join("");
+  });
+}
+
+function clock() { const d = new Date(Date.UTC(2026, 8, 28, 14, 30 + LOG.length)); return d.toISOString().slice(11, 19); }
+
+function drawWindow() {
+  const m = MOODS[winMood];
+  document.getElementById("winAv").innerHTML = ninja(winCh, winMood, 82);
+  document.getElementById("winName").textContent = CH[winCh].name;
+  document.getElementById("say").textContent = m.say;
+  const armed = winMood === "armed", held = winMood === "worried";
+  const vp = document.getElementById("vPlans");
+  if (armed) vp.innerHTML = `1 armed<span class="chip armed">ARMED</span>`;
+  else if (held) vp.innerHTML = `1 on hold<span class="chip held">HELD</span>`;
+  else if (winMood === "fill" || winMood === "refused") vp.textContent = "1 filled today";
+  else if (winMood === "draft") vp.textContent = "1 draft";
+  else vp.textContent = "No open plans";
+  document.getElementById("dPlans").className = "dot " + (armed ? "g" : held ? "a" : "n");
+  document.getElementById("dData").className = "dot " + (held ? "a" : "g");
+  document.getElementById("banner").classList.toggle("hidden", !held);
+  document.getElementById("lastCall").textContent = winMood === "idle" ? "MCP server · last call 5 min ago" : "MCP server · last call 1 s ago";
+  document.getElementById("log").innerHTML = LOG.slice(-7).map(r => `<div class="ln"><span class="tm">${r[0]}</span><span class="lv ${r[1]}">${r[1]}</span><span class="ms">${r[2].replace(/</g, "&lt;")}</span></div>`).join("");
+}
+
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Play a session"; } }
+
+function show(ch, mood, fromPlay) {
+  if (!fromPlay) stopPlay();
+  const changed = mood !== winMood || ch !== winCh || fromPlay;
+  winCh = ch; winMood = mood;
+  const m = MOODS[mood];
+  if (m.log && changed) LOG.push([clock(), m.log[0], m.log[1]]);
+  drawGrid(); drawWindow();
+}
+
+function drawAccents() {
+  document.getElementById("acc").innerHTML = ACCENTS.map(([c, n]) => `<button title="${n}" aria-label="${n}" style="background:${c}" class="${c === acc ? "on" : ""}" data-c="${c}"></button>`).join("");
+}
+function redraw() { drawHeroes(); drawGrid(); drawWindow(); }
+
+function toggle(optId, cbId, fn) {
+  const opt = document.getElementById(optId), run = () => { const on = fn(); opt.setAttribute("aria-checked", on); document.getElementById(cbId).classList.toggle("on", on); };
+  opt.addEventListener("click", run);
+  opt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run(); } });
+}
+
+const moments = document.getElementById("moments");
+moments.addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) show(t.dataset.ch, t.dataset.m); });
+moments.addEventListener("keydown", e => { const t = e.target.closest(".tile"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(t.dataset.ch, t.dataset.m); } });
+document.getElementById("acc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; acc = b.dataset.c; drawAccents(); redraw(); });
+toggle("optKatana", "cbKatana", () => { katanaOn = !katanaOn; redraw(); return katanaOn; });
+toggle("optStill", "cbStill", () => { still = !still; document.body.classList.toggle("still", still); return still; });
+document.getElementById("play").addEventListener("click", e => {
+  if (timer) { stopPlay(); return; }
+  let i = 0; e.target.textContent = "Stop";
+  show(winCh, PLAY[i++], true);
+  timer = setInterval(() => {
+    show(winCh, PLAY[i++], true);
+    if (i >= PLAY.length) stopPlay();
+  }, 2400);
+});
+
+drawAccents(); redraw();
+</script>
+</body>
+</html>

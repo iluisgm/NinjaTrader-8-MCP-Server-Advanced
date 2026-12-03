@@ -1,0 +1,82 @@
+{
+  "schema": "nt8bridge.fake-world/1",
+  "clock": { "now": "2026-01-05T09:30:00.000-05:00", "fixed": true },
+  "instruments": [
+    { "fullName": "MNQ 12-26", "masterName": "MNQ", "tickSize": 0.25, "pointValue": 2, "lastPrice": 20000.0 }
+  ],
+  "charts": [
+    {
+      "chartId": "c1",
+      "instrument": "MNQ 12-26",
+      "period": { "type": "Second", "value": 30 },
+      "helper": "ready",
+      "indicators": [
+        {
+          "name": "SampleBand",
+          "displayName": "SampleBand(21)",
+          "panel": 1,
+          "visible": true,
+          "parameters": [ { "name": "Period", "type": "int", "value": 21, "min": 1, "max": null, "editable": true } ],
+          "plots": [
+            { "name": "Upper", "values": [ 20010.0 ] },
+            { "name": "Lower", "values": [ 19990.0 ] }
+          ]
+        },
+        {
+          "name": "EMA",
+          "displayName": "EMA(8)",
+          "panel": 1,
+          "visible": true,
+          "parameters": [ { "name": "Period", "type": "int", "value": 8, "min": 1, "max": null, "editable": true } ],
+          "plots": [ { "name": "EMA", "values": [ 20004.0 ] } ]
+        }
+      ],
+      "bars": { "generate": { "count": 300, "startPrice": 20000.0, "step": 0.25, "pattern": "flat" } }
+    },
+    {
+      "chartId": "c2",
+      "instrument": "MNQ 12-26",
+      "period": { "type": "Minute", "value": 1 },
+      "helper": "ready",
+      "indicators": [
+        {
+          "name": "EMA",
+          "displayName": "EMA(21)",
+          "panel": 1,
+          "visible": true,
+          "parameters": [ { "name": "Period", "type": "int", "value": 21, "min": 1, "max": null, "editable": true } ],
+          "plots": [ { "name": "EMA", "values": [ 20002.0 ] } ]
+        }
+      ],
+      "bars": { "generate": { "count": 120, "startPrice": 20000.0, "step": 0.25, "pattern": "flat" } }
+    }
+  ],
+  "accounts": [
+    { "name": "Sim101", "kind": "sim", "connection": "Simulated Data Feed", "connected": true, "currency": "USD", "cashValue": 50000, "realizedPnl": 0, "unrealizedPnl": 0 },
+    { "name": "LIVE-TEST", "kind": "live", "connection": "Test Broker Feed", "connected": true, "currency": "USD", "cashValue": 50000 }
+  ],
+  "positions": [
+    { "account": "Sim101", "instrument": "MNQ 12-26", "side": "long", "qty": 2, "avgPrice": 20000.0 },
+    { "account": "LIVE-TEST", "instrument": "MNQ 12-26", "side": "long", "qty": 2, "avgPrice": 20000.0 }
+  ],
+  "orders": [
+    { "account": "Sim101", "instrument": "MNQ 12-26", "name": "ForeignStop", "action": "Sell", "type": "StopMarket", "qty": 2, "filled": 0, "stopPrice": 19950.0, "state": "Working" },
+    { "account": "LIVE-TEST", "instrument": "MNQ 12-26", "name": "ForeignStop", "action": "Sell", "type": "StopMarket", "qty": 2, "filled": 0, "stopPrice": 19950.0, "state": "Working" }
+  ],
+  "settings": {
+    "maxQtyCeiling": 10,
+    "switches": { "agent": true, "plans": true, "orders": "sim", "manage": "sim" },
+    "dailyLoss": [ { "account": "Sim101", "limitUsd": 500, "guard": true, "lossUsd": 0 } ],
+    "minStopDistanceTicks": 4
+  },
+  "faults": {
+    "rejectEntry": false,
+    "rejectStop": false,
+    "rejectChange": false,
+    "rejectExit": false,
+    "delayStopAckMs": 0,
+    "dropResponseAfterExecute": [],
+    "restartBetween": false
+  },
+  "events": []
+}

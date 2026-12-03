@@ -1,0 +1,45 @@
+{
+  "name": "D-051 an indicator level needs its plot",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Long above the EMA",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "long",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "close": "above",
+        "level": {
+          "indicator": "EMA"
+        }
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": {
+        "extreme_of_last": 3
+      },
+      "extreme": "auto"
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 100
+    },
+    "maxRiskUsd": 100,
+    "maxQty": 1
+  },
+  "expectedIssues": [
+    {
+      "code": "MISSING_FIELD",
+      "path": "trigger.condition.level.plot"
+    }
+  ]
+}

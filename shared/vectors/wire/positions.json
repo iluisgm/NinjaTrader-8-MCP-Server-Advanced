@@ -1,0 +1,14 @@
+{
+  "positions": [
+    {
+      "account": "Sim101",
+      "instrument": "MNQ 12-26",
+      "side": "short",
+      "qty": 2,
+      "avgPrice": 20100,
+      "unrealizedPnl": -12.5,
+      "settling": false,
+      "lastFillTime": "2026-09-25T09:34:23.000-04:00"
+    }
+  ]
+}

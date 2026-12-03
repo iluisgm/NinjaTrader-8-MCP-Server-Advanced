@@ -1,0 +1,48 @@
+{
+  "name": "maxRiskUsd below riskUsd",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Short the confirmed 1m trend break",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c2",
+    "intent": "entry",
+    "side": "short",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "adapter": "lf.trend_break_confirmed",
+        "params": {
+          "direction": "down"
+        }
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": {
+        "adapter": "lf.last_bar_inside_trend",
+        "params": {}
+      },
+      "extreme": "high",
+      "offsetTicks": 1
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 70
+    },
+    "maxRiskUsd": 60,
+    "maxQty": 3,
+    "expiresAt": "2026-09-26T12:00:00.000-04:00"
+  },
+  "expectedIssues": [
+    {
+      "code": "MAX_RISK_BELOW_RISK",
+      "path": "maxRiskUsd"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entries": [
+    { "kind": "option", "key": "option.showToolTips", "label": "Show tooltips", "file": "Config.xml", "xpath": "/NinjaTrader/GeneralOptions/ShowToolTips", "type": "bool" },
+    { "kind": "option", "key": "option.skin", "label": "Skin", "file": "Config.xml", "xpath": "/NinjaTrader/GeneralOptions/Skin", "type": "enum", "options": [ "Slate Dark", "Slate Light", "Dark" ] },
+    { "kind": "option", "key": "option.logsMaintainedDays", "label": "Keep logs (days)", "file": "Config.xml", "xpath": "/NinjaTrader/GeneralOptions/LogsMaintainedDays", "type": "int" },
+    { "kind": "option", "key": "option.twice", "label": "Ambiguous (test)", "file": "Config.xml", "xpath": "/NinjaTrader/Twice/Item", "type": "string" },
+    { "kind": "hotkey", "key": "hotkey.drawHorizontalLine", "label": "Draw horizontal line", "file": "UI.xml", "xpath": "/NinjaTrader/HotKeys/DrawHorizontalLine", "type": "hotkey" },
+    { "kind": "hotkey", "key": "hotkey.drawRay", "label": "Draw ray", "file": "UI.xml", "xpath": "/NinjaTrader/HotKeys/DrawRay", "type": "hotkey" }
+  ]
+}

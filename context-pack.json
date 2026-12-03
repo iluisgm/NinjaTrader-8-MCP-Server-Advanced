@@ -1,0 +1,29 @@
+{
+  "_header": "DRAFT — candidate, written by Claude on Luis's request (2026-10-18). Config for scripts/build_context_pack.py.",
+  "name": "nt8-agent-bridge (NinjaTrader 8 AddOn, core, MCP server)",
+  "max_kb": 140,
+  "intro": "Four folders belong together; read this map first.\n\n| Folder | What it is | Git |\n|---|---|---|\n| `%USERPROFILE%/repos/nt8-agent-bridge` (this one) | The NT8 Agent Bridge: NinjaTrader AddOn (`addon/`, C#), core (`core/`, C#, tested on .NET 8 and net48), MCP server (`mcp-server/`, TypeScript), probes (`addon/Probes`), scripts, design documents. May go public: no account ids, no private data. | repo |\n| `%USERPROFILE%/repos/lf-trading-agent` | The desk agent's brain: `CLAUDE.md` rules, skills, `knowledge/`, plans. Private. Holds the redacted session digests of this repo too (`session-history/nt8-agent-bridge/`). | private repo |\n| `%USERPROFILE%/OneDrive/Documents/NinjaTrader 8` | NinjaTrader's own folder: `bin/Custom` has the INSTALLED AddOn (copied by `scripts/install-addon.ps1`), Luis's indicators and strategies, backups. Never edit installed files while NinjaTrader runs. | not a repo |\n| `%USERPROFILE%/repos/lf-desk` | The folder the trading chats open in; handoff and issue documents. | not a repo |\n\nLuis is an MNQ futures trader on NinjaTrader 8. English first, Spanish welcome. He gives a clear instruction and expects it done. Money, risk and what is unverified are never trimmed from an answer.\n\nHow work is checked here: `cd core/tests && dotnet test` (C# unit tests), `cd mcp-server && npm run typecheck && npm test && npm run build`, `powershell -File scripts/typecheck-addon.ps1` (compiles the AddOn against NinjaTrader's DLLs; proves signatures, not behaviour), `node scripts/version.mjs check`. Real NinjaTrader behaviour is only known after Luis installs (`scripts/install-addon.ps1` or `scripts/apply-desk-fix-2026-10-18.ps1`) and looks. Mark anything you did not see running as 'type-checked, not run'.",
+  "sources": [
+    {"file": "CLAUDE.md", "title": "CLAUDE.md (rules; they bind you too)", "mode": "full"},
+    {"file": "AGENTS.md", "title": "AGENTS.md (what a coding agent may do here)", "mode": "full"},
+    {"file": "README.md", "title": "README (head)", "mode": "head", "lines": 70},
+    {"file": "design/ADVANCED-RR.md", "title": "Advanced Risk Reward: why the bridge does not create it", "mode": "full"},
+    {"file": "design/SESSIONS.md", "title": "Latest design sessions (newest first)", "mode": "blocks", "blocks": 5, "block_start": "^## "},
+    {"file": "design/DECISIONS.md", "title": "Latest decisions", "mode": "blocks", "blocks": 8, "newest_first": false, "block_start": "^\\*\\*D-\\d+ ·"},
+    {"file": "design/PROBES.md", "title": "Probes: the last 120 lines (P15 z-order, P16 drag, P17 toolbar)", "mode": "tail", "lines": 120}
+  ],
+  "hooks": [
+    {"file": "scripts/typecheck-addon.ps1", "what": "Not a Claude hook: the compile check to run after any AddOn or core change (0 errors required)."},
+    {"file": ".claude/agents/bridge-builder", "what": "A Claude Code sub-agent that builds one task in a worktree; Codex has no equivalent: work on a branch."}
+  ],
+  "short": [
+    "- This repo handles real orders. RULE 3 (CLAUDE.md): no tool places, changes or cancels an order unless Luis's explicit instruction names that action. Every account behaves the same (D-063).",
+    "- RULE 1: may go public. Never commit account numbers, keys, tokens, trade data, vendor code. Use `Sim101` / `ACCOUNT_ID` in examples.",
+    "- RULE 2: separate verified (run, observed) from inferred. Say 'type-checked, not run' when it is.",
+    "- RULE 5: end of session: prepend a dated block to `design/SESSIONS.md` (Established / Found / Decided / Open-next); owner decisions go to `design/DECISIONS.md`.",
+    "- Checks: `cd core/tests && dotnet test`; `cd mcp-server && npm run typecheck && npm test && npm run build`; `powershell -File scripts/typecheck-addon.ps1`; `node scripts/version.mjs check`.",
+    "- Never install into NinjaTrader, never start the bridge, never call an `nt8` tool, never flip a switch. Luis runs the install scripts.",
+    "- Never touch the 30-second chart's period, parameters or template; never create, move, restyle or delete an Advanced Risk Reward drawing.",
+    "- Folders: this repo = bridge code; `repos/lf-trading-agent` = agent rules, skills, session digests; `OneDrive/Documents/NinjaTrader 8` = installed code, indicators, backups; `repos/lf-desk` = where trading chats open."
+  ]
+}

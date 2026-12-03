@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade Lab window</title>
+<style>
+:root{
+  --page:#0a0a0c; --ink:#0f0f12; --card:#17171b; --card2:#1d1d22; --line:#2a2a31; --line2:#34343c;
+  --text:#e6e6e6; --sub:#a0a0a8; --muted:#6e6e78; --red:#d1242c; --redfill:#c01f27;
+  --green:#3fb950; --amber:#e8a33d; --err:#f85149; --blue:#008cff; --cap:#1e1e1e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:12px/1.45 "Segoe UI",system-ui,sans-serif}
+.page{max-width:820px;margin:0 auto;padding:18px 16px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;color:var(--sub);border:0;padding:7px 14px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--text)}
+.opt{color:var(--sub);display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.frame{width:780px;max-width:100%;border:1px solid #3e3d42;background:var(--ink);margin:0 auto;overflow:hidden}
+.cap{height:30px;background:var(--cap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#ccc;font-size:12px}
+.cap .wb{display:flex;gap:16px;color:#999;font-size:13px}
+.hidden{display:none!important}
+.mono{font-family:Consolas,"Cascadia Mono",monospace}
+.chip{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;line-height:17px}
+.chip.live{background:rgba(209,36,44,.16);color:#ff6b72;border:1px solid rgba(209,36,44,.45)}
+.chip.sim{background:#232329;color:var(--sub);border:1px solid var(--line2)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.g{background:var(--green)}.a{background:var(--amber)}.n{background:#55555e}.r{background:var(--err)}
+.btn{background:#232329;color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#4a4a54;background:#28282f}
+.btn.ghost{background:transparent}
+input[type=text]{background:#1f1f24;border:1px solid var(--line2);color:var(--text);border-radius:5px;padding:4px 8px;font:inherit}
+.cb{display:inline-block;width:13px;height:13px;border:1px solid #5a5a64;border-radius:3px;vertical-align:-2px;margin-right:6px;background:#1f1f24;position:relative}
+.cb.on{background:#3a3a44;border-color:#8a8a94}
+.cb.on::after{content:"";position:absolute;left:3.5px;top:0.5px;width:4px;height:8px;border:solid #e6e6e6;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.after{height:630px;display:flex;flex-direction:column;padding:14px 14px 12px;gap:10px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start}
+.hdr h1{font-size:16px;font-weight:600;margin:0;letter-spacing:.2px}
+.hdr .tag{color:var(--muted);font-size:11px}
+.ver{color:var(--muted);font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.ctl{padding:12px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.rec{border:0;border-radius:6px;padding:10px 18px;font:600 13px "Segoe UI",sans-serif;cursor:pointer;min-width:272px;text-align:left;letter-spacing:.3px}
+.rec.on{background:var(--redfill);color:#fff}
+.rec.off{background:transparent;color:var(--sub);border:2px solid var(--line2)}
+.auto{margin-left:auto;text-align:right;color:var(--sub)}
+.auto .t{display:inline-block;background:#1f1f24;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;color:var(--text);margin:0 4px}
+.auto small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.tile .l{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.tile .v{font-size:15px;font-weight:600;margin-top:2px}
+.tile .s{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner{border:1px solid rgba(232,163,61,.45);background:rgba(232,163,61,.10);color:#f0c27a;border-radius:6px;padding:7px 10px;font-size:12px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:2px}
+.tabs button{background:transparent;border:0;color:#cccccc;padding:7px 14px 8px;font:inherit;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:#fff;border-bottom-color:var(--blue)}
+.tabs .cnt{color:var(--muted);margin-left:5px;font-size:11px}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.tool{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tool .sp{flex:1}
+.fil{display:inline-flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+.fil button{background:transparent;border:0;color:var(--sub);padding:4px 11px;font:inherit;cursor:pointer}
+.fil button.on{background:#2a2a31;color:var(--text)}
+.scroll{flex:1;min-height:0;overflow:auto}
+.log{font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px}
+.ln{display:grid;grid-template-columns:62px 58px minmax(0,1fr);gap:8px;padding:2px 10px;border-left:2px solid transparent}
+.ln .tm{color:var(--muted)}
+.ln .lv{font-size:10.5px}
+.lv.info{color:var(--muted)}.lv.warn{color:var(--amber)}.lv.err{color:var(--err)}.lv.shot{color:#7aa7d6}.lv.trade{color:#fff}
+.ln.trade{border-left-color:#4a4a54;background:rgba(255,255,255,.025)}
+.ln.trade .ms{color:#fff}
+.ln .ms{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v19{color:#9d8cff;margin-left:4px}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;text-align:left;color:var(--muted);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+td{padding:6px 10px;border-bottom:1px solid #202026;white-space:nowrap}
+tr:hover td{background:#1b1b20}
+.foot{padding:7px 10px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.foot.warn{color:#f0c27a}
+.sec{padding:8px 10px 4px;display:flex;align-items:center;gap:10px}
+.sec .h{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.irow{display:grid;grid-template-columns:84px 112px minmax(0,1fr) 120px;gap:6px;padding:4px 10px;border-bottom:1px solid #202026;align-items:center}
+.irow .on{color:var(--sub)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 12px;border-bottom:1px solid var(--line)}
+.drow .t{font-weight:600}
+.drow .d{color:var(--sub);font-size:11.5px}
+.before{padding:12px;background:#0e0e10}
+.b-title{font-size:16px;font-weight:700;margin:0 0 2px}
+.b-sub{color:#8a8a92;margin:0 0 10px}
+.b-rec{background:#c01f27;color:#fff;border:2px solid #c01f27;font-weight:700;font-size:14px;padding:10px 18px;min-width:330px;text-align:left;margin-bottom:10px}
+.b-btns{display:flex;flex-wrap:nowrap;overflow:hidden;margin-bottom:12px}
+.b-btns span{flex:none;background:#18181c;color:#e6e6e6;border:1px solid #d1242c;padding:6px 14px;margin-right:8px;white-space:nowrap}
+.b-h{font-weight:700;font-size:12px;margin:0 0 2px}
+.b-hint{color:#8a8a92;font-size:11px;margin:0 0 6px}
+.b-warn{color:#e8a33d;font-size:11px;margin:0 0 4px}
+.b-acc{display:flex;align-items:center;padding:3px 0}
+.b-acc .nm{width:210px}.b-acc .k{width:52px}.b-acc .c{margin-right:22px}
+.b-ind{max-height:150px;overflow:hidden;border-top:1px dashed #2a2a30}
+.b-irow{display:flex;padding:2px 0}
+.b-irow .c1{width:80px}.b-irow .c2{width:115px}.b-irow .c3{width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-status{color:#8a8a92;margin-top:8px}
+.notes{max-width:780px;margin:14px auto 0;color:var(--sub);font-size:12px}
+.notes li{margin:3px 0}
+.pin{position:relative}
+.pin::before{content:attr(data-n);position:absolute;left:-13px;top:1px;width:13px;height:13px;border-radius:50%;background:#e8a33d;color:#1a1204;font:700 9px/13px "Segoe UI",sans-serif;text-align:center;z-index:2}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="bar">
+        <label class="opt" id="optWarn"><span class="cb" id="cbWarn"></span>Show a warning state</label>
+    <label class="opt" id="optRec"><span class="cb on" id="cbRec"></span>Recording</label>
+  </div>
+
+  <!-- PROPOSED -->
+  <div class="frame" id="after">
+    <div class="cap"><span>LF Trade Lab&nbsp;&nbsp;&nbsp;v1.0.0</span><span class="wb"><span>&#8212;</span><span>&#9633;</span><span>&#10005;</span></span></div>
+    <div class="after">
+
+      <div class="hdr">
+        <div>
+          <h1>LF Trade Lab</h1>
+          <div class="tag">Records every fill with the chart state on screen. Never places, changes or cancels an order.</div>
+        </div>
+      </div>
+
+      <div class="card ctl">
+        <div class="row">
+          <button class="rec on" id="recBtn">&#9632;&nbsp;&nbsp;RECORDING &nbsp;&#8212;&nbsp; click to stop</button>
+          <div class="auto">
+            <span class="cb on"></span>Auto-start at<span class="t">09:25</span>weekdays
+            <small id="autoNote">Started today at 09:25:24</small>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile">
+            <div class="l"><span class="dot g" id="d1"></span>Accounts</div>
+            <div class="v" id="v1">3 recording</div>
+            <div class="s" id="s1">1 live, 2 sim &middot; screenshots on</div>
+          </div>
+          <div class="tile">
+            <div class="l"><span class="dot g" id="d2"></span>Chart feeds</div>
+            <div class="v" id="v2">4 publishing</div>
+            <div class="s" id="s2">Main &middot; last bar 12 s ago</div>
+          </div>
+          <div class="tile">
+            <div class="l"><span class="dot n"></span>Today</div>
+            <div class="v">1 trade &middot; 4 setups</div>
+            <div class="s">Last fill 10:08:11 &middot; 6 fills, 18 charts saved<span class="v19">&#9670;</span></div>
+          </div>
+        </div>
+        <div class="banner hidden" id="banner">MNQ 12-26 was already open when recording started. It won't be recorded until it's flat.</div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="on" data-t="act">Activity</button>
+        <button data-t="acc">Accounts<span class="cnt">3 of 16</span></button>
+        <button data-t="cha">Charts<span class="cnt">4 feeds</span></button>
+        <button data-t="dat">Data</button>
+      </div>
+
+      <div class="card pane" id="p-act">
+        <div class="tool">
+          <div class="fil" id="fil">
+            <button class="on" data-f="trade">Trades</button>
+            <button data-f="warn">Warnings</button>
+            <button data-f="all">All</button>
+          </div>
+          <span class="sp"></span>
+          <span style="color:var(--muted);font-size:11px"><span class="v19">&#9670;</span> needs v0.19.0</span>
+          <button class="btn ghost">Clear</button>
+        </div>
+        <div class="scroll log" id="log"></div>
+      </div>
+
+      <div class="card pane hidden" id="p-acc">
+        <div class="tool">
+          <input type="text" placeholder="Find account" style="width:170px">
+          <label class="opt"><span class="cb on"></span>Hide simulated</label>
+          <span class="sp"></span>
+          <button class="btn ghost">Refresh</button>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Account</th><th>Type</th><th>Record</th><th>Screenshots</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>LIVE-ACCT-03</td><td><span class="chip live">LIVE</span></td><td><span class="cb"></span></td><td><span class="cb"></span></td><td style="color:var(--muted)">Off</td></tr>
+              <tr><td>LIVE-ACCT-02</td><td><span class="chip live">LIVE</span></td><td><span class="cb"></span></td><td><span class="cb"></span></td><td style="color:var(--muted)">Off</td></tr>
+              <tr><td style="font-weight:600">LIVE-ACCT-01</td><td><span class="chip live">LIVE</span></td><td><span class="cb on"></span></td><td><span class="cb on"></span></td><td><span class="dot g"></span>Recording</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="foot warn">Hidden but still recording: Sim-Strategy, Sim-Bot. Hiding changes the list, never what's recorded.</div>
+      </div>
+
+      <div class="card pane hidden" id="p-cha">
+        <div class="scroll">
+          <div class="sec"><span class="h">Chart feeds</span><span style="color:var(--muted);font-size:11px">What the recorder reads at each fill</span><span class="sp" style="flex:1"></span><span style="color:var(--muted);font-size:11px">Captured 3 of 3 windows, 10:12:03</span><button class="btn ghost">Test screenshot</button></div>
+          <table>
+            <thead><tr><th>Chart</th><th>Workspace</th><th>Chart Trader</th><th>Cloud</th><th>Regime</th><th>Last bar</th></tr></thead>
+            <tbody>
+              <tr><td>MNQ 12-26 &middot; 30 Second</td><td>Main</td><td class="mono">LIVE-ACCT-01</td><td>BEAR</td><td>DEAD</td><td><span class="dot g"></span>12 s ago</td></tr>
+              <tr><td>MNQ 12-26 &middot; 1 Minute</td><td>Main</td><td class="mono">LIVE-ACCT-01</td><td>BEAR</td><td>ARMED</td><td><span class="dot g"></span>23 s ago</td></tr>
+              <tr><td>MNQ 12-26 &middot; 2 Minute</td><td>Main</td><td class="mono">LIVE-ACCT-01</td><td>BULL</td><td>ARMED</td><td><span class="dot g"></span>1 m 23 s ago</td></tr>
+              <tr><td>MNQ 12-26 &middot; 1 Day</td><td>Main</td><td style="color:var(--muted)">&#8212;</td><td>BULL</td><td>DEAD</td><td style="color:var(--muted)">daily, not timed</td></tr>
+            </tbody>
+          </table>
+          <div class="sec" style="margin-top:8px"><span class="h">Indicators to record</span><span style="color:var(--muted);font-size:11px">0 of 11 ticked</span><span class="sp" style="flex:1"></span><button class="btn ghost">Rescan charts</button></div>
+          <div class="irow" style="color:var(--muted);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase"><span>Record</span><span>Must advance</span><span>Indicator</span><span>Seen on</span></div>
+          <div id="ind"></div>
+          <div class="foot">Recorded by name, always: VWAP, Pivots, PriorDayOHLC, BiasLevel, CloudRegime, TrendCloud. A change applies the next time CloudRegime loads on each chart.</div>
+        </div>
+      </div>
+
+      <div class="card pane hidden" id="p-dat">
+        <div class="scroll">
+          <div class="drow"><div><div class="t">Data folder</div><div class="d mono">C:\Users\USER\Documents\NinjaTrader 8\TradeLab</div></div><button class="btn">Open folder</button></div>
+          <div class="drow"><div><div class="t">Report</div><div class="d">Summary of every recorded trade. Rates stay hidden until there are 20 trades. Last written 10:49.</div></div><button class="btn">Write report</button></div>
+          <div class="drow"><div><div class="t">Day history</div><div class="d">Daily bars since the first recorded day into _market/days-*.csv. Safe to re-run; rows already on file are skipped.</div></div><button class="btn">Backfill days</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <ul class="notes"><li>Style reference only: the LF Trade Lab window (a recorder add-on), shipped as a WPF NTWindow. All data below is fake.</li></ul>
+</div>
+
+<script>
+const LOG = [
+ ["09:17:54","warn","SANITY NOTPOSITIVE on '2 Minute/PriorDayOHLC.Prior Open' - written blank. Once today."],
+ ["09:17:54","warn","SANITY NOTPOSITIVE on '1 Day/Pivots.S1' - written blank. Once today."],
+ ["09:25:24","info","Auto-start: beginning the recording session."],
+ ["09:25:24","info","Recording 3 account(s): LIVE-ACCT-01, Sim-Strategy, Sim-Bot."],
+ ["09:34:23","trade","ENTRY  034e97  SHORT MNQ 12-26 x1 @ 20100.00  state Main (chart-trader)",1],
+ ["09:34:23","info","Entry followed a 2 Minute IGNITION 2.4 min earlier."],
+ ["09:34:23","info","  initial stop 20150.00  ->  1R = 50.00 pts"],
+ ["09:34:23","shot","entry-034e97  3 of 3 charts",1],
+ ["09:45:58","trade","ADD    034e97  x1 @ 20150.00   net -1 -> -2",1],
+ ["09:45:59","shot","scalein1-034e97  3 of 3 charts",1],
+ ["09:52:07","trade","TRIM   034e97  x1 @ 20080.00   net -2 -> -1",1],
+ ["09:52:08","shot","scaleout1-034e97  3 of 3 charts",1],
+ ["10:02:00","trade","ADD    034e97  x1 @ 20060.00   net -1 -> -2",1],
+ ["10:02:01","shot","scalein2-034e97  3 of 3 charts",1],
+ ["10:06:48","trade","TRIM   034e97  x1 @ 20070.00   net -2 -> -1",1],
+ ["10:06:49","shot","scaleout2-034e97  3 of 3 charts",1],
+ ["10:08:08","trade","EXIT   034e97  x1 @ 20040.00   3 in / 3 out   +$120.00 gross",1],
+ ["10:08:09","shot","exit-034e97  3 of 3 charts",1],
+ ["10:08:10","trade","RECONCILE  034e97  6 fills net to zero, $ matches, 0 account fills missed",1]
+];
+const LV = {info:"INFO",warn:"WARN",err:"ERROR",shot:"SHOT",trade:"TRADE"};
+let filter = "trade";
+function drawLog(){
+  const box = document.getElementById("log"); box.innerHTML = "";
+  LOG.filter(r => filter==="all" || (filter==="warn" ? (r[1]==="warn"||r[1]==="err") : (r[1]==="trade"||r[1]==="shot")))
+     .forEach(r => {
+       const d = document.createElement("div"); d.className = "ln" + (r[1]==="trade" ? " trade" : "");
+       d.innerHTML = '<span class="tm">'+r[0]+'</span><span class="lv '+r[1]+'">'+LV[r[1]]+'</span><span class="ms">'+r[2].replace(/</g,"&lt;")+(r[3]?'<span class="v19">&#9670;</span>':'')+'</span>';
+       box.appendChild(d);
+     });
+  if (filter==="warn") {
+    const f = document.createElement("div"); f.className="foot"; f.style.borderTop="0";
+    f.textContent = "SANITY warnings are limited to one per value per day.";
+    box.appendChild(f);
+  }
+}
+const IND = [
+ ["ATR(14)","30s, 2m, 1D"],["EMA(8)","30s, 2m, 1D"],["LFOpeningRange","30s, 1m, 2m"],
+ ["BarTimer(2)","1m"],["BarTimer","30s, 2m"],["PriceLine(100, 100, 100)","30s, 1m, 2m, 1D"],
+ ["ScaleMasterLF","30s, 2m, 1D"],["NetChangeDisplay(Bottom left, Points)","30s, 2m, 1D"],
+ ["OrderLines","30s, 2m, 1D"],["DrawingToolTile","30s, 2m, 1D"],["CleanChart","30s, 2m, 1D"]
+];
+function drawInd(){
+  const a = document.getElementById("ind");
+  IND.forEach(r => {
+    const d = document.createElement("div"); d.className="irow";
+    d.innerHTML = '<span><span class="cb"></span></span><span><span class="cb"></span></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r[0]+'</span><span style="color:var(--muted)">'+r[1]+'</span>';
+    a.appendChild(d);
+  });
+}
+document.getElementById("fil").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  filter = b.dataset.f;
+  [...document.querySelectorAll("#fil button")].forEach(x => x.classList.toggle("on", x===b));
+  drawLog();
+});
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  [...document.querySelectorAll("#tabs button")].forEach(x => x.classList.toggle("on", x===b));
+  ["act","acc","cha","dat"].forEach(t => document.getElementById("p-"+t).classList.toggle("hidden", t!==b.dataset.t));
+});
+let warn = false, rec = true;
+function drawState(){
+  document.getElementById("cbWarn").classList.toggle("on", warn);
+  document.getElementById("cbRec").classList.toggle("on", rec);
+  const btn = document.getElementById("recBtn");
+  btn.className = "rec " + (rec ? "on" : "off");
+  btn.innerHTML = rec ? "&#9632;&nbsp;&nbsp;RECORDING &nbsp;&#8212;&nbsp; click to stop" : "&#9679;&nbsp;&nbsp;NOT RECORDING &nbsp;&#8212;&nbsp; click to start";
+  document.getElementById("banner").classList.toggle("hidden", !(warn && rec));
+  document.getElementById("d1").className = "dot " + (!rec ? "n" : warn ? "a" : "g");
+  document.getElementById("v1").textContent = rec ? "3 recording" : "Not recording";
+  document.getElementById("s1").textContent = rec ? (warn ? "1 position open before start, not recorded" : "1 live, 2 sim \u00b7 screenshots on") : "3 set to record";
+  document.getElementById("d2").className = "dot " + (rec ? "g" : "n");
+  document.getElementById("autoNote").textContent = rec ? "Started today at 09:25:24" : "Next start: tomorrow 09:25";
+}
+document.getElementById("optWarn").addEventListener("click", () => { warn = !warn; drawState(); });
+document.getElementById("optRec").addEventListener("click", () => { rec = !rec; drawState(); });
+document.getElementById("recBtn").addEventListener("click", () => { rec = !rec; drawState(); });
+drawLog(); drawInd(); drawState();
+(function(){
+  const h = (location.hash || "").slice(1).split(",");
+  ["acc","cha","dat"].forEach(t => { if (h.indexOf(t) >= 0) document.querySelector('#tabs [data-t="'+t+'"]').click(); });
+  ["all","warn"].forEach(f => { if (h.indexOf("log-"+f) >= 0) document.querySelector('#fil [data-f="'+f+'"]').click(); });
+  if (h.indexOf("alert") >= 0) { warn = true; drawState(); }
+})();
+</script>
+</body>
+</html>

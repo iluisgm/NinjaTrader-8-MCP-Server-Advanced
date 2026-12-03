@@ -1,0 +1,1 @@
+{ "name": "userName and user", "input": { "userName": "someone", "user": "someone", "account": "Sim101" }, "expected": { "userName": "[REDACTED]", "user": "[REDACTED]", "account": "Sim101" }, "count": 2 }

@@ -1,0 +1,28 @@
+[
+  {
+    "account": "LIVE-TEST",
+    "guard": "off",
+    "status": {
+      "limitUsd": 250,
+      "lossUsd": null,
+      "roomUsd": null,
+      "blocked": false,
+      "unknown": false,
+      "sessionStart": "2026-09-24T18:00:00.000-04:00",
+      "blockedAt": null
+    }
+  },
+  {
+    "account": "Sim101",
+    "guard": "on",
+    "status": {
+      "limitUsd": 500,
+      "lossUsd": 120,
+      "roomUsd": 380,
+      "blocked": false,
+      "unknown": false,
+      "sessionStart": "2026-09-24T18:00:00.000-04:00",
+      "blockedAt": null
+    }
+  }
+]

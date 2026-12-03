@@ -1,0 +1,76 @@
+{
+  "chart": {
+    "chartId": "c1",
+    "instrument": "MNQ 12-26",
+    "period": {
+      "type": "Minute",
+      "value": 1
+    },
+    "periodText": "1 Minute",
+    "window": "Chart - MNQ 12-26",
+    "tab": "MNQ 1m",
+    "helper": "ready",
+    "lastBarTime": "2026-09-25T09:50:00.000-04:00",
+    "barsLoaded": 4210,
+    "tickSize": 0.25
+  },
+  "indicators": [
+    {
+      "indicatorId": "i0",
+      "name": "EMA",
+      "displayName": "EMA(21)",
+      "panel": 1,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "Period",
+          "type": "int",
+          "value": 21,
+          "min": 1,
+          "max": null,
+          "editable": true
+        }
+      ],
+      "plots": [
+        "EMA"
+      ]
+    },
+    {
+      "indicatorId": "i1",
+      "name": "VOL",
+      "displayName": "VOL",
+      "panel": 2,
+      "visible": true,
+      "parameters": [
+        {
+          "name": "Mode",
+          "type": "enum",
+          "value": "Bars",
+          "min": null,
+          "max": null,
+          "editable": true,
+          "options": [
+            "Bars",
+            "Line"
+          ]
+        },
+        {
+          "name": "BarBrush",
+          "type": "other",
+          "value": "#FF808080",
+          "min": null,
+          "max": null,
+          "editable": false
+        }
+      ],
+      "plots": [
+        "Volume"
+      ]
+    }
+  ],
+  "drawings": {
+    "agent": 2,
+    "manual": 1,
+    "indicator": 1
+  }
+}

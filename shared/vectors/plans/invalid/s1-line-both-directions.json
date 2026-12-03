@@ -1,0 +1,50 @@
+{
+  "name": "D-055 line takes exactly one of below or above",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Line with both directions",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "short",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "line": {
+          "indicator": "Band",
+          "plot": "Upper"
+        },
+        "below": {
+          "indicator": "Band",
+          "plot": "Lower"
+        },
+        "above": {
+          "indicator": "Band",
+          "plot": "Lower"
+        }
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "price",
+      "price": 20150
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 100
+    },
+    "maxRiskUsd": 100,
+    "maxQty": 1
+  },
+  "expectedIssues": [
+    {
+      "code": "BAD_VALUE",
+      "path": "trigger.condition"
+    }
+  ]
+}

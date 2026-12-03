@@ -1,0 +1,15 @@
+{
+  "accounts": [
+    {
+      "name": "Sim101",
+      "kind": "sim",
+      "connection": "Simulated Data Feed",
+      "connected": true,
+      "currency": "USD",
+      "cashValue": 50000,
+      "realizedPnl": 0,
+      "unrealizedPnl": -12.5,
+      "settling": false
+    }
+  ]
+}

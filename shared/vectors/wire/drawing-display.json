@@ -1,0 +1,30 @@
+{
+  "updated": [
+    {
+      "tag": "AB_Z_0001",
+      "kind": "zone",
+      "display": {
+        "visible": true,
+        "priceMarker": true,
+        "layer": "behindBars",
+        "locked": true,
+        "overrides": {
+          "MNQ 12-26|30 Second": {
+            "visible": false
+          }
+        }
+      }
+    }
+  ],
+  "scope": "chart",
+  "appliedTo": {
+    "instrument": "MNQ 12-26",
+    "period": "30 Second",
+    "chartKey": "MNQ 12-26|30 Second"
+  },
+  "changed": 1,
+  "clearedOverrides": 0,
+  "affectedPlans": [],
+  "affectedAlerts": [],
+  "dryRun": false
+}

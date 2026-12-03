@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INVENTED for tests (T-056): not a NinjaTrader file. -->
+<NinjaTrader>
+  <HotKeys>
+    <DrawHorizontalLine>None</DrawHorizontalLine>
+    <DrawRay>Alt+R</DrawRay>
+  </HotKeys>
+</NinjaTrader>

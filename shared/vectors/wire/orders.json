@@ -1,0 +1,36 @@
+{
+  "orders": [
+    {
+      "orderId": "ord-0001",
+      "account": "Sim101",
+      "instrument": "MNQ 12-26",
+      "name": "Stop1",
+      "action": "BuyToCover",
+      "type": "StopMarket",
+      "qty": 2,
+      "filled": 0,
+      "limitPrice": null,
+      "stopPrice": 20150,
+      "state": "Accepted",
+      "oco": "oco-0001",
+      "origin": "atm",
+      "time": "2026-09-25T09:34:23.000-04:00"
+    },
+    {
+      "orderId": "ord-0002",
+      "account": "Sim101",
+      "instrument": "MNQ 12-26",
+      "name": "Target1",
+      "action": "BuyToCover",
+      "type": "Limit",
+      "qty": 1,
+      "filled": 0,
+      "limitPrice": 20000,
+      "stopPrice": null,
+      "state": "Working",
+      "oco": "oco-0001",
+      "origin": "atm",
+      "time": "2026-09-25T09:34:23.000-04:00"
+    }
+  ]
+}

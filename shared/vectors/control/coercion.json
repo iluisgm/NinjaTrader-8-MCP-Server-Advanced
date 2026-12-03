@@ -1,0 +1,256 @@
+{
+  "about": "Parameter coercion (T-051, API.md \u00a75.2/\u00a75.6) and Period.Parse. error=true \u2192 INVALID_ARGUMENT, field 'value' (period: 'period'-ish field). Shared by core (C#) and the fake bridge (TS).",
+  "parameters": [
+    {
+      "name": "int ok",
+      "param": {
+        "name": "Period",
+        "type": "int",
+        "editable": true,
+        "min": 1,
+        "max": 500
+      },
+      "value": 21,
+      "expect": 21
+    },
+    {
+      "name": "int with fraction",
+      "param": {
+        "name": "Period",
+        "type": "int",
+        "editable": true,
+        "min": 1,
+        "max": null
+      },
+      "value": 21.5,
+      "error": true
+    },
+    {
+      "name": "int below min",
+      "param": {
+        "name": "Period",
+        "type": "int",
+        "editable": true,
+        "min": 1,
+        "max": null
+      },
+      "value": 0,
+      "error": true
+    },
+    {
+      "name": "int above max",
+      "param": {
+        "name": "Period",
+        "type": "int",
+        "editable": true,
+        "min": 1,
+        "max": 500
+      },
+      "value": 501,
+      "error": true
+    },
+    {
+      "name": "int as text",
+      "param": {
+        "name": "Period",
+        "type": "int",
+        "editable": true,
+        "min": null,
+        "max": null
+      },
+      "value": "21",
+      "error": true
+    },
+    {
+      "name": "double ok",
+      "param": {
+        "name": "Period",
+        "type": "double",
+        "editable": true,
+        "min": 0.5,
+        "max": 5
+      },
+      "value": 2.25,
+      "expect": 2.25
+    },
+    {
+      "name": "double integer value ok",
+      "param": {
+        "name": "Period",
+        "type": "double",
+        "editable": true,
+        "min": null,
+        "max": null
+      },
+      "value": 3,
+      "expect": 3
+    },
+    {
+      "name": "double out of range",
+      "param": {
+        "name": "Period",
+        "type": "double",
+        "editable": true,
+        "min": 0.5,
+        "max": 5
+      },
+      "value": 6,
+      "error": true
+    },
+    {
+      "name": "bool ok",
+      "param": {
+        "name": "Period",
+        "type": "bool",
+        "editable": true,
+        "min": null,
+        "max": null
+      },
+      "value": false,
+      "expect": false
+    },
+    {
+      "name": "bool as text",
+      "param": {
+        "name": "Period",
+        "type": "bool",
+        "editable": true,
+        "min": null,
+        "max": null
+      },
+      "value": "false",
+      "error": true
+    },
+    {
+      "name": "string ok",
+      "param": {
+        "name": "Period",
+        "type": "string",
+        "editable": true,
+        "min": null,
+        "max": null
+      },
+      "value": "OR",
+      "expect": "OR"
+    },
+    {
+      "name": "string too long",
+      "param": {
+        "name": "Period",
+        "type": "string",
+        "editable": true,
+        "min": null,
+        "max": null
+      },
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "error": true
+    },
+    {
+      "name": "enum case-insensitive",
+      "param": {
+        "name": "Period",
+        "type": "enum",
+        "editable": true,
+        "min": null,
+        "max": null,
+        "options": [
+          "Bars",
+          "Line"
+        ]
+      },
+      "value": "line",
+      "expect": "Line"
+    },
+    {
+      "name": "enum unknown option",
+      "param": {
+        "name": "Period",
+        "type": "enum",
+        "editable": true,
+        "min": null,
+        "max": null,
+        "options": [
+          "Bars",
+          "Line"
+        ]
+      },
+      "value": "Dots",
+      "error": true
+    },
+    {
+      "name": "other type",
+      "param": {
+        "name": "Period",
+        "type": "other",
+        "editable": true,
+        "min": null,
+        "max": null
+      },
+      "value": 1,
+      "error": true
+    },
+    {
+      "name": "not editable",
+      "param": {
+        "name": "Period",
+        "type": "int",
+        "editable": false,
+        "min": null,
+        "max": null
+      },
+      "value": 1,
+      "error": true
+    },
+    {
+      "name": "null value",
+      "param": {
+        "name": "Period",
+        "type": "int",
+        "editable": true,
+        "min": null,
+        "max": null
+      },
+      "value": null,
+      "error": true
+    }
+  ],
+  "periods": [
+    {
+      "text": "2 minute",
+      "expect": {
+        "type": "Minute",
+        "value": 2
+      }
+    },
+    {
+      "text": "30 Second",
+      "expect": {
+        "type": "Second",
+        "value": 30
+      }
+    },
+    {
+      "text": "1 day",
+      "expect": {
+        "type": "Day",
+        "value": 1
+      }
+    },
+    {
+      "text": "2m",
+      "error": true
+    },
+    {
+      "text": "minute 2",
+      "error": true
+    },
+    {
+      "text": "0 Minute",
+      "error": true
+    },
+    {
+      "text": "5 Renko",
+      "error": true
+    }
+  ]
+}

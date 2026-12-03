@@ -1,0 +1,25 @@
+{
+  "protocol": 1,
+  "pid": 4242,
+  "startedAt": "2026-10-19T12:00:00.000Z",
+  "updatedAt": "2026-10-19T12:00:00.000Z",
+  "phase": "running",
+  "bridge": "connected",
+  "delivery": "ok",
+  "disabledReason": null,
+  "mode": "private",
+  "botUsername": "example_bot",
+  "queue": {
+    "text": 0,
+    "pictures": 0
+  },
+  "lastSendOkAt": "2026-10-19T12:04:50.000Z",
+  "commandsEnabled": true,
+  "ai": {
+    "enabled": false,
+    "dailyTokens": 0,
+    "dailyCap": 10000,
+    "monthlyUsd": 0,
+    "monthlyCap": 5
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "non-string value is redacted too", "input": { "secret": 123, "Credential": { "a": 1 }, "auth": null }, "expected": { "secret": "[REDACTED]", "Credential": "[REDACTED]", "auth": "[REDACTED]" }, "count": 3 }

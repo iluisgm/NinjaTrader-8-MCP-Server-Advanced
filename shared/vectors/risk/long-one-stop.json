@@ -1,0 +1,3 @@
+{ "name": "long 1 with a stop 25.5 points below", "position": { "account": "Sim101", "instrument": "MNQ 12-26", "side": "long", "qty": 1, "avgPrice": 20100.0, "pointValue": 2.0 },
+  "orders": [ { "orderId": "s1", "account": "Sim101", "instrument": "MNQ 12-26", "action": "Sell", "type": "StopMarket", "state": "Working", "qty": 1, "filled": 0, "stopPrice": 20074.5 } ],
+  "expected": { "riskToStops": 51.0, "protectedQty": 1, "unprotectedQty": 0, "stopIds": ["s1"], "notes": [] } }

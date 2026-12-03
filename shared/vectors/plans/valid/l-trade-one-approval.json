@@ -1,0 +1,69 @@
+{
+  "name": "D-056 one approval per trade: an entry plan with its own management (scale_in, scale_out, exit_all by bars since the entry); sizing.maxQty caps the entry, maxQty the position",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Long 1, +2, -1, out (one approval)",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "long",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "time": {
+          "from": "09:30",
+          "to": "11:00"
+        }
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": {
+        "extreme_of_last": 5
+      },
+      "extreme": "auto",
+      "offsetTicks": 2,
+      "minTicks": 8
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 120,
+      "maxQty": 1
+    },
+    "maxRiskUsd": 120,
+    "maxQty": 3,
+    "manage": {
+      "rules": [
+        {
+          "scale_in": {
+            "qty": 2
+          },
+          "after": {
+            "bars_since_entry": 1
+          }
+        },
+        {
+          "scale_out": {
+            "qty": 1
+          },
+          "after": {
+            "bars_since_entry": 2
+          }
+        },
+        {
+          "exit_all": {},
+          "after": {
+            "bars_since_entry": 3
+          }
+        }
+      ]
+    }
+  },
+  "expectedIssues": []
+}

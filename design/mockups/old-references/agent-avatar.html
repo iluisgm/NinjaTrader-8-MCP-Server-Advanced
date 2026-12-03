@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent avatar</title>
+<!-- Mockup only. All data is fake. Three ORIGINAL characters drawn for this project: no logos, no third-party art.
+     Idea: design/ideas/agent-avatar.md. Visual language: docs/ui-foundation/ (D-010). Would ship as WPF Path geometry
+     with a few storyboards (opacity / translate / scale only), frozen brushes, and no animation while minimized. -->
+<style>
+:root{
+  --page:#0a0a0c; --ink:#0f0f12; --card:#17171b; --card2:#1d1d22; --line:#2a2a31; --line2:#34343c;
+  --text:#e6e6e6; --sub:#a0a0a8; --muted:#6e6e78; --red:#d1242c; --redfill:#c01f27;
+  --green:#3fb950; --amber:#e8a33d; --err:#f85149; --blue:#008cff; --cap:#1e1e1e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:12px/1.45 "Segoe UI",system-ui,sans-serif}
+.page{max-width:900px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:16px;font-weight:600;margin:0 0 2px}
+h2{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase;font-weight:500;margin:22px 0 8px}
+.lead{color:var(--sub);margin:0 0 14px;max-width:720px}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px}
+.lbl{color:var(--muted);font-size:10.5px;letter-spacing:.9px;text-transform:uppercase}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;color:var(--sub);border:0;padding:6px 13px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--text)}
+.sw{display:inline-flex;gap:8px;align-items:center}
+.sw button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw button.on{border-color:#e6e6e6}
+.btn{background:#232329;color:var(--text);border:1px solid var(--line2);border-radius:5px;padding:5px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#4a4a54;background:#28282f}
+.opt{color:var(--sub);display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.cb{display:inline-block;width:13px;height:13px;border:1px solid #5a5a64;border-radius:3px;vertical-align:-2px;background:#1f1f24;position:relative}
+.cb.on{background:#3a3a44;border-color:#8a8a94}
+.cb.on::after{content:"";position:absolute;left:3.5px;top:.5px;width:4px;height:8px;border:solid #e6e6e6;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.look{padding:10px 12px 12px;margin-bottom:10px}
+.look.sel{border-color:#4a4a54}
+.look .h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.look .h b{font-size:13px}
+.look .h span{color:var(--sub)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tile{width:88px;background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 4px 7px;text-align:center;cursor:pointer}
+.tile:hover{border-color:#4a4a54}
+.tile.on{border-color:var(--blue)}
+.tile svg{display:block;margin:0 auto}
+.tile .t{font-size:11px;color:var(--text);margin-top:2px}
+.tile .w{font-size:10px;color:var(--muted);line-height:1.25;margin-top:1px}
+/* window preview (same frame as design/mockups/bridge-window.html) */
+.frame{width:780px;max-width:100%;border:1px solid #3e3d42;background:var(--ink);margin:0 auto;overflow:hidden}
+.cap{height:30px;background:var(--cap);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#ccc}
+.cap .wb{display:flex;gap:16px;color:#999;font-size:13px}
+.win{display:flex;flex-direction:column;padding:14px 14px 12px;gap:10px}
+.hdr{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.hdr .tx h1{margin:0}
+.hdr .tag{color:var(--muted);font-size:11px;max-width:430px}
+.agent{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px 6px 6px;min-width:280px;max-width:330px}
+.agent .who{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.agent .say{color:var(--text);font-size:11.5px;line-height:1.35;min-height:31px}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tl{background:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.tl .l{font-size:10.5px;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.tl .v{font-size:15px;font-weight:600;margin-top:2px}
+.tl .s{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.g{background:var(--green)}.a{background:var(--amber)}.n{background:#55555e}
+.chip{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;line-height:17px;vertical-align:2px;margin-left:6px}
+.chip.armed{background:var(--redfill);color:#fff;border:1px solid var(--redfill);font-weight:600;letter-spacing:.4px}
+.chip.held{background:transparent;color:#f0c27a;border:1px solid rgba(232,163,61,.45);letter-spacing:.4px}
+.banner{border:1px solid rgba(232,163,61,.45);background:rgba(232,163,61,.10);color:#f0c27a;border-radius:6px;padding:7px 10px}
+.hidden{display:none!important}
+.log{font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;padding:4px 0;height:132px;overflow:hidden}
+.ln{display:grid;grid-template-columns:62px 58px minmax(0,1fr);gap:8px;padding:2px 10px}
+.ln .tm{color:var(--muted)}.ln .lv{font-size:10.5px}.ln .ms{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv.READ{color:var(--muted)}.lv.AGENT,.lv.PLAN{color:#fff}.lv.WARN{color:var(--amber)}
+.notes{max-width:780px;margin:14px auto 0;color:var(--sub);padding-left:18px}
+.notes li{margin:3px 0}
+/* avatar animation (WPF: storyboards on the same properties) */
+.av .eyes,.av .body,.av .bdg{transform-box:fill-box;transform-origin:center}
+.a-blink .eyes{animation:blink 5.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+.a-scan .eyes{animation:scan 1.7s ease-in-out infinite alternate}
+@keyframes scan{from{transform:translateX(-1.8px)}to{transform:translateX(1.8px)}}
+.a-dots .d{animation:dot 1.2s infinite}.a-dots .d2{animation-delay:.2s}.a-dots .d3{animation-delay:.4s}.a-dots .ant{animation:dot 1.2s infinite}
+@keyframes dot{0%,100%{opacity:.25}50%{opacity:1}}
+.a-bounce .body{animation:bounce 1.6s ease-out infinite}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}15%{transform:translateY(-4px)}30%{transform:translateY(0)}42%{transform:translateY(-2px)}}
+.a-shake .body{animation:shake 2.6s infinite}
+@keyframes shake{0%,24%,100%{transform:translateX(0)}4%,12%,20%{transform:translateX(-1.2px)}8%,16%{transform:translateX(1.2px)}}
+.a-pop .bdg{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.5);opacity:.2}to{transform:scale(1);opacity:1}}
+body.still .av *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.av *{animation:none!important}}
+@media (max-width:640px){.tiles3{grid-template-columns:1fr}.hdr{flex-direction:column}.agent{max-width:none;width:100%;min-width:0}.tile{width:calc(33.3% - 6px)}}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p style="border:1px solid #34343c;background:#1d1d22;color:#a0a0a8;border-radius:6px;padding:6px 10px;margin:0 0 12px"><b style="color:#e6e6e6">Old reference</b>, kept for history. The chosen avatar is Kaze (D-037): <a href="../agent-avatar-kaze.html">agent-avatar-kaze.html</a>.</p>
+
+  <h1>Agent avatar: pick a look</h1>
+  <p class="lead">Three original characters, each in every moment from <span style="font-family:Consolas,monospace">design/ideas/agent-avatar.md</span>.
+    Click a tile to show that moment in the window below, or play a short session. The avatar only <b>shows</b> state: it
+    never acts, it is never a button, and it never uses red, which stays reserved for ARMED (D-010). All data is fake.</p>
+
+  <div class="bar">
+    <span class="lbl">Look in window</span>
+    <div class="seg" id="looks"><button data-l="pixel" class="on">A &middot; Pixel</button><button data-l="bean">B &middot; Bean</button><button data-l="lens">C &middot; Lens</button></div>
+    <span class="lbl">Client colour</span>
+    <div class="sw" id="acc"></div>
+    <button class="btn" id="play">Play a session</button>
+    <label class="opt" id="optStill"><span class="cb" id="cbStill"></span>Still (as when minimized)</label>
+  </div>
+
+  <div id="grid"></div>
+
+  <h2>In the window</h2>
+  <div class="frame">
+    <div class="cap"><span>NT8 Agent Bridge&nbsp;&nbsp;&nbsp;v0.1.0</span><span class="wb"><span>&#8212;</span><span>&#9633;</span><span>&#10005;</span></span></div>
+    <div class="win">
+      <div class="hdr">
+        <div class="tx">
+          <h1>Agent Bridge</h1>
+          <div class="tag">Lets an AI agent read your charts, draw, change settings and draft plans. It never places, changes or cancels an order. Plans run only after you arm them here.</div>
+        </div>
+        <div class="agent">
+          <span id="winAv"></span>
+          <div>
+            <div class="who"><span class="dot g" id="whoDot"></span>Agent &middot; via <span id="client" style="text-transform:none;letter-spacing:0">claude-code</span></div>
+            <div class="say" id="say"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:10px">
+        <div class="tiles3">
+          <div class="tl"><div class="l"><span class="dot g"></span>Agent</div><div class="v">Connected</div><div class="s" id="lastCall">MCP server &middot; last call 4 s ago</div></div>
+          <div class="tl"><div class="l"><span class="dot g" id="dData"></span>Charts</div><div class="v">3 of 4 ready</div><div class="s">MNQ 12-26 &middot; 5 Minute has no helper</div></div>
+          <div class="tl"><div class="l"><span class="dot n" id="dPlans"></span>Plans</div><div class="v" id="vPlans">1 draft</div><div class="s">Sim only &middot; ceiling 1 contract</div></div>
+        </div>
+        <div class="banner hidden" id="banner">Data connection lost at 10:41:07. 1 plan is on hold and will not trigger. Once the connection is back, open its card and click Continue (or Disarm).</div>
+      </div>
+      <div class="card"><div class="log" id="log"></div></div>
+    </div>
+  </div>
+
+  <ul class="notes">
+    <li>Pick A, B or C (or mix: e.g. A's face on C's body). The winner gets drawn as WPF vector paths; nothing here is an image file.</li>
+    <li>Colour: the MCP client's name comes from the handshake (<i>inferred</i>) and is shown as text only. You choose a colour per client; no logos (RULE 1, RULE 4).</li>
+    <li>Red is never on the avatar: in the ARMED moment the red stays on the plan's ARMED chip. Amber appears only with a real warning (the banner).</li>
+    <li>Motion: one small loop per moment (blink, eyes scanning, dots, a bounce, a shake). Nothing moves while the window is minimized; tick "Still" to see those frames.</li>
+    <li>Idea status: after all five phases work (design/ideas/agent-avatar.md).</li>
+  </ul>
+</div>
+
+<script>
+const ACCENTS = [["#9d8cff","Violet"],["#3fb6b2","Teal"],["#c9a27a","Sand"],["#8aa4c8","Slate"]];
+const LOOKS = [
+  ["pixel","A · Pixel","a pocket screen with a pixel face (closest to the Tamagotchi reference)"],
+  ["bean","B · Bean","a soft round character with big eyes"],
+  ["lens","C · Lens","a small round instrument with a visor and an antenna"]
+];
+const MOODS = {
+  idle:    {t:"Idle",         w:"no calls for a while",        eyes:"half",    mouth:"flat",  badge:"",      anim:"blink", say:"Resting. Ask me when you need me."},
+  reading: {t:"Reading",      w:"bars, indicators, screenshot", eyes:"open", dx:2, mouth:"small", badge:"bars", anim:"scan", say:"Reading MNQ 12-26 · 1 Minute: the last 200 bars.", log:["READ","get_bars  c1  MNQ 12-26 1 Minute  200 bars"]},
+  working: {t:"Working",      w:"draws, sets a parameter",     eyes:"narrow",  mouth:"flat",  badge:"dots",  anim:"dots",  say:"Drawing a zone on MNQ 12-26 · 5 Minute…", log:["AGENT","draw_zone  c2  20150.00 – 20140.00"]},
+  done:    {t:"Done",         w:"the change went through",     eyes:"happy",   mouth:"smile", badge:"check", anim:"pop",   say:"Done: zone AB_Z_0012 is on the chart.", log:["AGENT","draw_zone  AB_Z_0012 created"]},
+  draft:   {t:"Plan drafted", w:"waiting for you to review",   eyes:"open", dx:2, mouth:"smile", badge:"card", anim:"",   say:"Plan p_0003 is a draft. Review it in the Plans tab; only you can arm it.", log:["AGENT","draft_plan  p_0003  rev 1  short, Sim101"]},
+  armed:   {t:"Armed",        w:"you armed a plan: watching",  eyes:"narrow", dx:2, mouth:"flat", badge:"",   anim:"",      say:"Watching the setup for p_0003 with you. The engine checks every condition.", log:["PLAN","p_0003 ARMED by you  (Sim101)"]},
+  fill:    {t:"Fill (Sim)",   w:"plan triggered, order filled", eyes:"wide",   mouth:"o",     badge:"bang",  anim:"bounce", say:"p_0003 filled on Sim101: short 1, stop working at 20151.00.", log:["PLAN","p_0003 filled  short 1 @ 20138.25  stop 20151.00 working"]},
+  refused: {t:"Refused",      w:"a WARN or ERROR answer",      eyes:"puzzled", mouth:"wavy",  badge:"q",     anim:"",      say:"Refused: INDICATOR_CHANGED (the EMA moved). Reading the chart again.", log:["WARN","set_indicator_parameter  409 INDICATOR_CHANGED"]},
+  worried: {t:"Worried",      w:"connection lost, plan on hold", eyes:"sad",   mouth:"wavy",  badge:"point", anim:"shake", say:"Data dropped at 10:41:07. p_0003 is on hold: see the banner.", log:["WARN","Data connection lost  10:41:07  p_0003 held"]}
+};
+const ORDER = ["idle","reading","working","done","draft","armed","fill","refused","worried"];
+const PLAY = ["idle","reading","working","done","draft","armed","worried","armed","fill","refused","idle"];
+
+let acc = ACCENTS[0][0], winLook = "pixel", winMood = "idle", timer = null, still = false;
+const LOG = [["14:29:00", "READ", "bridge_status  ok  (client claude-code)"]];
+
+// Per-look geometry: body, eye centres, feature colour. viewBox 0 0 80 72; the character sits left, badges right.
+const GEO = {
+  pixel: {ey:32, lx:27, rx:41, mx:34, my:40, feat:()=>acc, lids:"#0c0c0f",
+    body:()=>`<rect x="10" y="14" width="48" height="46" rx="13" fill="#1d1d22" stroke="${acc}" stroke-width="2"/>
+      <rect x="16" y="20" width="36" height="28" rx="6" fill="#0c0c0f" stroke="#2a2a31"/>
+      <rect x="18" y="59" width="9" height="5" rx="2" fill="${acc}"/><rect x="41" y="59" width="9" height="5" rx="2" fill="${acc}"/>`},
+  bean:  {ey:36, lx:26, rx:42, mx:34, my:48, feat:()=>"#101014", lids:null,
+    body:()=>`<path d="M34 12 C50 12 58 26 58 40 C58 54 48 62 34 62 C20 62 10 54 10 40 C10 26 18 12 34 12Z" fill="${acc}"/>
+      <ellipse cx="34" cy="64" rx="16" ry="2.2" fill="#000" opacity=".35"/>`},
+  lens:  {ey:37, lx:27, rx:41, mx:34, my:52, feat:()=>acc, lids:"#0c0c0f",
+    body:()=>`<line x1="34" y1="8" x2="34" y2="15" stroke="#6e6e78" stroke-width="2"/><circle class="ant" cx="34" cy="6" r="3" fill="${acc}"/>
+      <circle cx="34" cy="38" r="23" fill="#1d1d22" stroke="${acc}" stroke-width="2"/>
+      <rect x="17" y="28" width="34" height="18" rx="9" fill="#0c0c0f"/>`}
+};
+
+function eye(look, kind, x, y, dx, side){
+  const g = GEO[look], f = g.feat();
+  if (kind === "puzzled") kind = side === "l" ? "open" : "half";
+  let brow = "";
+  if (kind === "sad") {
+    kind = "open";
+    const bc = look === "bean" ? "#101014" : f;
+    brow = side === "l" ? `<line x1="${x-4}" y1="${y-6}" x2="${x+3}" y2="${y-9}" stroke="${bc}" stroke-width="1.8" stroke-linecap="round"/>`
+                        : `<line x1="${x-3}" y1="${y-9}" x2="${x+4}" y2="${y-6}" stroke="${bc}" stroke-width="1.8" stroke-linecap="round"/>`;
+    if (look !== "bean") brow = brow.replace(/y1="(\d+)"/, (m,v)=>`y1="${+v+2}"`).replace(/y2="(\d+)"/, (m,v)=>`y2="${+v+2}"`);
+  }
+  if (kind === "happy") {
+    const c = look === "bean" ? "#101014" : f;
+    return `<path d="M${x-4} ${y+2} Q${x} ${y-4} ${x+4} ${y+2}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`;
+  }
+  if (look === "pixel") {
+    const X = x + dx;
+    const r = {open:[6,6,-3], half:[6,3,0], narrow:[6,2.5,-1], wide:[8,8,-4]}[kind];
+    return brow + `<rect x="${X - r[0]/2}" y="${y + r[2]}" width="${r[0]}" height="${r[1]}" fill="${f}"/>`;
+  }
+  if (look === "lens") {
+    const X = x + dx;
+    const r = {open:[3.5,4,0], half:[3.5,1.6,1.2], narrow:[3.6,1.5,0], wide:[4.6,5,0]}[kind];
+    return brow + `<ellipse cx="${X}" cy="${y + r[2]}" rx="${r[0]}" ry="${r[1]}" fill="${f}"/>`;
+  }
+  // bean: white eye, dark pupil; the pupil moves, the eye stays
+  const P = x + dx;
+  if (kind === "half")   return brow + `<path d="M${x-6} ${y} A6 6 0 0 0 ${x+6} ${y}Z" fill="#f4f4f6"/><path d="M${P-3} ${y} A3 3 0 0 0 ${P+3} ${y}Z" fill="#101014"/><line x1="${x-6.5}" y1="${y}" x2="${x+6.5}" y2="${y}" stroke="#101014" stroke-width="1.5" stroke-linecap="round"/>`;
+  if (kind === "narrow") return brow + `<ellipse cx="${x}" cy="${y}" rx="6" ry="3" fill="#f4f4f6"/><circle cx="${P}" cy="${y}" r="2.5" fill="#101014"/>`;
+  if (kind === "wide")   return brow + `<circle cx="${x}" cy="${y}" r="7.5" fill="#f4f4f6"/><circle cx="${P}" cy="${y}" r="2.4" fill="#101014"/>`;
+  return brow + `<circle cx="${x}" cy="${y}" r="6" fill="#f4f4f6"/><circle cx="${P}" cy="${y}" r="3" fill="#101014"/>`;
+}
+
+function mouth(look, kind){
+  const g = GEO[look], x = g.mx, y = g.my, c = g.feat(), cap = look === "pixel" ? "square" : "round";
+  const s = `fill="none" stroke="${c}" stroke-width="2" stroke-linecap="${cap}"`;
+  switch (kind) {
+    case "small": return `<line x1="${x-2}" y1="${y}" x2="${x+2}" y2="${y}" ${s}/>`;
+    case "smile": return `<path d="M${x-5} ${y-1} Q${x} ${y+4} ${x+5} ${y-1}" ${s}/>`;
+    case "o":     return `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="2.6" ${s}/>`;
+    case "wavy":  return `<path d="M${x-5} ${y} Q${x-2.5} ${y-2.5} ${x} ${y} Q${x+2.5} ${y+2.5} ${x+5} ${y}" ${s}/>`;
+    default:      return `<line x1="${x-4}" y1="${y}" x2="${x+4}" y2="${y}" ${s}/>`;
+  }
+}
+
+function badge(kind){
+  switch (kind) {
+    case "bars":  return `<g class="bdg"><line x1="62" y1="24" x2="62" y2="44" stroke="#55555e"/><rect x="60.5" y="28" width="3" height="10" fill="#6e6e78"/>
+      <line x1="68" y1="20" x2="68" y2="38" stroke="#55555e"/><rect x="66.5" y="23" width="3" height="11" fill="#a0a0a8"/>
+      <line x1="74" y1="26" x2="74" y2="46" stroke="#55555e"/><rect x="72.5" y="30" width="3" height="12" fill="#6e6e78"/></g>`;
+    case "dots":  return `<g class="bdg"><circle class="d d1" cx="62" cy="12" r="2.2" fill="#a0a0a8"/><circle class="d d2" cx="68.5" cy="12" r="2.2" fill="#a0a0a8"/><circle class="d d3" cx="75" cy="12" r="2.2" fill="#a0a0a8"/></g>`;
+    case "check": return `<g class="bdg"><circle cx="68" cy="13" r="8" fill="none" stroke="#3fb950" stroke-width="2"/><path d="M64 13.5 L67 16.5 L72.5 10" fill="none" stroke="#3fb950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    case "card":  return `<g class="bdg"><rect x="59" y="36" width="18" height="23" rx="2.5" fill="#17171b" stroke="#a0a0a8" stroke-width="1.2"/>
+      <line x1="62" y1="41" x2="74" y2="41" stroke="#a0a0a8" stroke-width="1.2"/><line x1="62" y1="45.5" x2="71" y2="45.5" stroke="#6e6e78" stroke-width="1.2"/>
+      <line x1="62" y1="50" x2="73" y2="50" stroke="#6e6e78" stroke-width="1.2"/><line x1="62" y1="54.5" x2="69" y2="54.5" stroke="#6e6e78" stroke-width="1.2"/></g>`;
+    case "bang":  return `<g class="bdg"><rect x="66.5" y="4" width="3.4" height="13" rx="1.5" fill="#e6e6e6"/><circle cx="68.2" cy="21.5" r="2" fill="#e6e6e6"/></g>`;
+    case "q":     return `<g class="bdg"><path d="M63.5 9 Q63.5 4 68.5 4 Q73.5 4 73.5 8.5 Q73.5 11.5 70 13 Q68.5 13.8 68.5 16" fill="none" stroke="#e8a33d" stroke-width="2.4" stroke-linecap="round"/><circle cx="68.5" cy="20.5" r="1.8" fill="#e8a33d"/></g>`;
+    case "point": return `<g class="bdg"><path d="M13 44 Q6 50 3.5 58" fill="none" stroke="#a0a0a8" stroke-width="2.4" stroke-linecap="round"/><circle cx="3.2" cy="59.5" r="2.4" fill="#a0a0a8"/>
+      <path d="M66 6 Q70.5 12.5 70.5 15.5 A4.5 4.5 0 0 1 61.5 15.5 Q61.5 12.5 66 6Z" fill="#e8a33d" opacity=".9"/></g>`;
+    default: return "";
+  }
+}
+
+function avatar(look, moodId, size){
+  const m = MOODS[moodId], g = GEO[look], dx = m.dx || 0;
+  return `<svg class="av a-${m.anim || "none"}" viewBox="0 0 80 72" width="${size}" height="${size * 72 / 80}" role="img" aria-label="${m.t}">
+    <g class="body">${g.body()}<g class="eyes">${eye(look, m.eyes, g.lx, g.ey, dx, "l")}${eye(look, m.eyes, g.rx, g.ey, dx, "r")}</g>${mouth(look, m.mouth)}</g>${badge(m.badge)}</svg>`;
+}
+
+function drawGrid(){
+  const box = document.getElementById("grid");
+  box.innerHTML = LOOKS.map(([id, name, what]) => `<div class="card look${id === winLook ? " sel" : ""}"><div class="h"><b>${name}</b><span>${what}</span></div><div class="tiles">` +
+    ORDER.map(k => `<div class="tile${id === winLook && k === winMood ? " on" : ""}" data-l="${id}" data-m="${k}">${avatar(id, k, 64)}<div class="t">${MOODS[k].t}</div><div class="w">${MOODS[k].w}</div></div>`).join("") +
+    `</div></div>`).join("");
+}
+
+function clock(){ const d = new Date(Date.UTC(2026, 8, 28, 14, 30 + LOG.length)); return d.toISOString().slice(11, 19); }
+
+function drawWindow(){
+  const m = MOODS[winMood];
+  document.getElementById("winAv").innerHTML = avatar(winLook, winMood, 76);
+  document.getElementById("say").textContent = m.say;
+  const armed = winMood === "armed", held = winMood === "worried";
+  const vp = document.getElementById("vPlans");
+  if (armed) vp.innerHTML = `1 armed<span class="chip armed">ARMED</span>`;
+  else if (held) vp.innerHTML = `1 on hold<span class="chip held">HELD</span>`;
+  else if (winMood === "fill" || winMood === "refused") vp.textContent = "1 filled today";
+  else if (winMood === "draft") vp.textContent = "1 draft";
+  else vp.textContent = "No open plans";
+  document.getElementById("dPlans").className = "dot " + (armed ? "g" : held ? "a" : "n");
+  document.getElementById("dData").className = "dot " + (held ? "a" : "g");
+  document.getElementById("banner").classList.toggle("hidden", !held);
+  document.getElementById("lastCall").textContent = winMood === "idle" ? "MCP server · last call 5 min ago" : "MCP server · last call 1 s ago";
+  document.getElementById("log").innerHTML = LOG.slice(-7).map(r => `<div class="ln"><span class="tm">${r[0]}</span><span class="lv ${r[1]}">${r[1]}</span><span class="ms">${r[2].replace(/</g, "&lt;")}</span></div>`).join("");
+}
+
+function show(look, mood, fromPlay){
+  if (!fromPlay && timer) { clearInterval(timer); timer = null; document.getElementById("play").textContent = "Play a session"; }
+  const changed = mood !== winMood || fromPlay;
+  winLook = look; winMood = mood;
+  const m = MOODS[mood];
+  if (m.log && changed) LOG.push([clock(), m.log[0], m.log[1]]);
+  [...document.querySelectorAll("#looks button")].forEach(b => b.classList.toggle("on", b.dataset.l === look));
+  drawGrid(); drawWindow();
+}
+
+function drawAccents(){
+  document.getElementById("acc").innerHTML = ACCENTS.map(([c, n]) => `<button title="${n}" aria-label="${n}" style="background:${c}" class="${c === acc ? "on" : ""}" data-c="${c}"></button>`).join("");
+}
+
+document.getElementById("grid").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) show(t.dataset.l, t.dataset.m); });
+document.getElementById("looks").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.l, winMood); });
+document.getElementById("acc").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; acc = b.dataset.c; drawAccents(); drawGrid(); drawWindow(); });
+document.getElementById("optStill").addEventListener("click", () => { still = !still; document.body.classList.toggle("still", still); document.getElementById("cbStill").classList.toggle("on", still); });
+document.getElementById("play").addEventListener("click", e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = "Play a session"; return; }
+  let i = 0; e.target.textContent = "Stop";
+  show(winLook, PLAY[i++], true);
+  timer = setInterval(() => {
+    show(winLook, PLAY[i++], true);
+    if (i >= PLAY.length) { clearInterval(timer); timer = null; e.target.textContent = "Play a session"; }
+  }, 2400);
+});
+
+drawAccents(); drawGrid(); drawWindow();
+</script>
+</body>
+</html>

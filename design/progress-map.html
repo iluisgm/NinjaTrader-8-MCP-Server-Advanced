@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge Progress Map</title>
+<!-- Status page for the owner, 2026-09-30. Counts come from design/BUILD-PLAN.md statuses, design/SESSIONS.md,
+     design/DECISIONS.md and design/PENDING-TESTS.md. No prices, accounts or P&L (Rule 1). -->
+<style>
+:root{
+  --page:#f6f6f8; --card:#ffffff; --line:#e2e2e8; --text:#17171b; --sub:#55555e; --muted:#7a7a84;
+  --green:#1f883d; --greenBg:#e6f4ea; --amber:#b06d00; --amberBg:#fdf1dc; --blue:#0969da; --blueBg:#e3effd;
+  --grey:#9a9aa4; --red:#cf222e;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#0a0a0c; --card:#17171b; --line:#2a2a31; --text:#e6e6e6; --sub:#a0a0a8; --muted:#6e6e78;
+    --green:#3fb950; --greenBg:#132a1a; --amber:#e8a33d; --amberBg:#2c2213; --blue:#5cb4ff; --blueBg:#0f2236;
+    --grey:#55555e; --red:#f85149;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0a0a0c; --card:#17171b; --line:#2a2a31; --text:#e6e6e6; --sub:#a0a0a8; --muted:#6e6e78;
+  --green:#3fb950; --greenBg:#132a1a; --amber:#e8a33d; --amberBg:#2c2213; --blue:#5cb4ff; --blueBg:#0f2236;
+  --grey:#55555e; --red:#f85149;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:14px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
+.page{max-width:980px;margin:0 auto;padding:28px 16px 60px}
+.eyebrow{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+h1{font-size:26px;font-weight:600;margin:4px 0 8px;text-wrap:balance}
+h2{font-size:12px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:600;margin:36px 0 12px}
+h3{font-size:15px;font-weight:600;margin:0 0 6px}
+p{margin:0}
+.lead{color:var(--sub);max-width:700px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;color:var(--muted);font-size:13px}
+.meta b{color:var(--text);font-variant-numeric:tabular-nums}
+
+/* the road */
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.stop{position:relative;padding:0 10px 0 0}
+.rail{position:relative;height:22px}
+.rail::before{content:"";position:absolute;left:0;right:0;top:10px;height:3px;background:var(--seg,var(--line))}
+.stop:last-child .rail::before{display:none}
+.dot{position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:50%;background:var(--card);border:3px solid var(--grey);z-index:1}
+.stop.done{--seg:var(--green)} .stop.done .dot{background:var(--green);border-color:var(--green)}
+.stop.here .dot{border-color:var(--blue);box-shadow:0 0 0 5px var(--blueBg)}
+.stop.here .dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
+.stop.part .dot{border-color:var(--amber)}
+.stop .k{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.stop .nm{font-weight:600;line-height:1.3}
+.stop .ds{color:var(--sub);font-size:13px;margin-top:4px}
+.tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.4px;border-radius:10px;padding:1px 8px}
+.tag.ok{background:var(--greenBg);color:var(--green)}
+.tag.now{background:var(--blueBg);color:var(--blue)}
+.tag.wait{background:var(--amberBg);color:var(--amber)}
+.tag.off{background:var(--page);color:var(--muted);border:1px solid var(--line)}
+
+/* grids */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ul.plain{margin:0;padding-left:18px;color:var(--sub)}
+ul.plain li{margin:4px 0}
+ul.plain b{color:var(--text);font-weight:600}
+.can h3::before{content:"✓ ";color:var(--green)}
+.soon h3::before{content:"◐ ";color:var(--amber)}
+
+/* next steps */
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+ol.steps li:first-child{border-top:0;padding-top:0}
+ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--blueBg);color:var(--blue);font-weight:600;display:flex;align-items:center;justify-content:center}
+ol.steps li.money::before{background:var(--amberBg);color:var(--amber)}
+ol.steps .t{font-weight:600}
+ol.steps .d{color:var(--sub);font-size:13px;margin-top:2px}
+.warn{color:var(--amber);font-weight:600}
+
+.rules{border-left:4px solid var(--green)}
+.rules ul{margin:0;padding-left:18px}
+.rules li{margin:5px 0}
+.foot{color:var(--muted);font-size:12px;margin-top:30px}
+
+@media (max-width:760px){
+  .road{grid-template-columns:1fr;gap:14px}
+  .stop{display:grid;grid-template-columns:28px 1fr;padding:0}
+  .rail{height:auto}
+  .rail::before{left:9px;right:auto;top:22px;bottom:-14px;width:3px;height:auto}
+  .stop .k{margin-top:0}
+  .grid3,.grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+<div class="eyebrow">NT8 Agent Bridge · Sep 26 → Sep 30, 2026</div>
+<h1>Where we are</h1>
+<p class="lead">The agent can already see your charts, draw on them, set alerts and <b>write trade plans</b>. You arm a
+plan with a click, and it can place real orders <b>on Sim only</b>. What's left is mostly <b>testing on Sim</b>, then one
+final gate before live is even possible.</p>
+<div class="meta">
+  <span><b>5</b> days</span><span><b>289</b> commits</span><span><b>28</b> sessions</span>
+  <span><b>53</b> of your decisions</span><span><b>92 of 99</b> tasks done or built</span>
+  <span><b>39</b> agent tools</span><span><b>~1,400</b> automated tests passing</span>
+</div>
+
+<h2>The road</h2>
+<div class="card">
+  <div class="road">
+    <div class="stop done">
+      <div class="rail"><span class="dot"></span></div>
+      <div><div class="k">Stop 1 · G1</div><div class="nm">See</div>
+      <div class="ds">Charts, bars, indicators, screenshots, positions and orders (read only).</div>
+      <span class="tag ok">Accepted Sep 27</span></div>
+    </div>
+    <div class="stop done">
+      <div class="rail"><span class="dot"></span></div>
+      <div><div class="k">Stop 2 · G2</div><div class="nm">Draw</div>
+      <div class="ds">Lines, zones and 14 NinjaTrader drawing tools.</div>
+      <span class="tag ok">Accepted Sep 27</span></div>
+    </div>
+    <div class="stop part">
+      <div class="rail"><span class="dot"></span></div>
+      <div><div class="k">Stop 3 · G3</div><div class="nm">Control the chart</div>
+      <div class="ds">Period, indicator settings, show/hide: all work. The formal walk-through was never done.</div>
+      <span class="tag wait">Works · walk-through open</span></div>
+    </div>
+    <div class="stop here">
+      <div class="rail"><span class="dot"></span></div>
+      <div><div class="k">Stop 4 · G4 → G5</div><div class="nm">Plans &amp; Sim orders</div>
+      <div class="ds">The engine was accepted (G4). Sim orders have been built and fired. Now: test every case on Sim.</div>
+      <span class="tag now">You are here</span></div>
+    </div>
+    <div class="stop">
+      <div class="rail"><span class="dot"></span></div>
+      <div><div class="k">Stop 5 · after G5</div><div class="nm">Live accounts</div>
+      <div class="ds">Only after the Sim tests and fault drills pass, and only when you switch it on yourself.</div>
+      <span class="tag off">Off, locked in code</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>What the agent can do today</h2>
+<div class="grid3">
+  <div class="card can"><h3>See</h3><ul class="plain">
+    <li>Your charts, bars and indicator values</li><li>Chart screenshots</li>
+    <li>Positions, orders, open risk (read only)</li></ul></div>
+  <div class="card can"><h3>Draw &amp; change charts</h3><ul class="plain">
+    <li>Lines, zones, drawing tools</li><li>Change the period, indicator settings, show/hide</li>
+    <li>Hidden tabs reconnect by themselves after an update (new tonight)</li></ul></div>
+  <div class="card can"><h3>Alerts</h3><ul class="plain">
+    <li>Price alerts</li><li>Alerts on a bar close above or below a line (EMA, VWAP, pivots…)</li></ul></div>
+  <div class="card can"><h3>Write trade plans</h3><ul class="plain">
+    <li>Triggers on price, indicator lines, drawings, time of day</li>
+    <li>Stops: fixed, last N bars, <b>last pullback</b> (new tonight)</li>
+    <li>Check a plan against the market before you arm it</li></ul></div>
+  <div class="card soon"><h3>Manage an open trade</h3><ul class="plain">
+    <li>Move the stop, breakeven, trail, scale out, exit at a time</li>
+    <li>Built and tested in dry run; <b>Sim tests are next</b></li></ul></div>
+  <div class="card can"><h3>Safety nets</h3><ul class="plain">
+    <li>Daily loss limit per account (live)</li><li>Pause agent, Disarm all</li>
+    <li>1-contract ceiling; live accounts refused</li></ul></div>
+</div>
+
+<h2>Next steps, in order</h2>
+<div class="card">
+<ol class="steps">
+  <li class="money"><div><div class="t">Tonight: the band test (p_0032)</div>
+    <div class="d">Buy 1 MNQ on Sim101 when a 30-second bar closes above both lines of the band, with the stop under the
+    last dip. <span class="warn">Arm it only after price closes below the band.</span> Sends a real Sim order. Ends 04:00.</div></div></li>
+  <li class="money"><div><div class="t">The other Sim order tests</div>
+    <div class="d">Short entry, a check that must refuse, scale-in, scale-out, expiry, dry run again (PENDING-TESTS §1).</div></div></li>
+  <li class="money"><div><div class="t">Trade management on Sim</div>
+    <div class="d">Open a Sim trade, let the agent draft "trail / take half / exit at 16:00", arm it: dry first, then Sim (§1b).</div></div></li>
+  <li class="money"><div><div class="t">Daily loss limit tests</div>
+    <div class="d">Set a small Sim101 limit and watch it block and close (§2).</div></div></li>
+  <li class="money"><div><div class="t">Fault drills → G5</div>
+    <div class="d">Force rejected orders on Sim and check that everything fails safe. Passing them is G5.</div></div></li>
+  <li><div><div class="t">Then, only when you decide: live</div>
+    <div class="d">Your own switch-on (T-084). Plans still need your click on every arm.</div></div></li>
+</ol>
+</div>
+
+<h2>Waiting for your choice (no rush)</h2>
+<div class="grid2">
+  <div class="card"><ul class="plain">
+    <li><b>Market context tool</b>: 5 questions in <code>design/ideas/market-context.md</code> (a one-page "day brief" for the agent)</li>
+    <li><b>Plans remember their chart</b>: a proposal is coming. After a restart a plan should refuse to arm if its chart number now points at a different chart</li>
+  </ul></div>
+  <div class="card"><ul class="plain">
+    <li><b>Strategy charts</b>: the 30-second chart runs a strategy, so updates never reload it (F5 restarts the strategy). Move the strategy, or keep pressing F5</li>
+    <li><b>G3 walk-through</b>, the settings allow-list, a license before going public</li>
+  </ul></div>
+</div>
+
+<h2>Rules that never change</h2>
+<div class="card rules"><ul>
+  <li>The agent <b>never</b> places, changes or cancels an order and <b>never arms</b> a plan. Arming is your click.</li>
+  <li>Orders only on <b>Sim/Playback</b> until G5 <b>and</b> your switch. Every order check is C# inside NinjaTrader.</li>
+  <li>Your logins and tokens never reach the agent.</li>
+</ul></div>
+
+<p class="foot">As of 2026-09-30 00:45 New York. Sources: design/BUILD-PLAN.md, SESSIONS.md, DECISIONS.md (D-001–D-054),
+PENDING-TESTS.md. Test count: core 740 + MCP unit 588 + contract 65 (fake bridge).</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "name": "time window, drawing levels with offsets, not(adapter), price stop, sizer, default expiry",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Long the reclaim in the morning window",
+    "notes": "Owner: only between 9:30 and 11, above the zone.",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "long",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "all": [
+          {
+            "time": {
+              "from": "09:30",
+              "to": "11:00"
+            }
+          },
+          {
+            "close": "above",
+            "level": {
+              "drawing": "AB_Z_0003",
+              "edge": "top",
+              "offsetTicks": 2
+            }
+          },
+          {
+            "not": {
+              "adapter": "sample.close_vs_sma",
+              "params": {
+                "period": 20,
+                "side": "below"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "price",
+      "price": {
+        "drawing": "AB_Z_0003",
+        "edge": "bottom",
+        "offsetTicks": -2
+      },
+      "minTicks": 4,
+      "maxTicks": 80
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 250,
+      "sizer": "lf.risk_calculator"
+    },
+    "maxRiskUsd": 250,
+    "maxQty": 3
+  },
+  "expectedIssues": []
+}

@@ -1,0 +1,44 @@
+{
+  "apiVersion": "1.0",
+  "bridgeVersion": "0.3.0",
+  "ntVersion": "8.1.x.x",
+  "startedAt": "2026-09-25T09:14:02.000-04:00",
+  "displayTimeZone": "Eastern Standard Time",
+  "connections": [
+    {
+      "name": "Simulated Data Feed",
+      "status": "Connected"
+    }
+  ],
+  "helpers": {
+    "ready": 3,
+    "loading": 0
+  },
+  "plans": {
+    "draft": 0,
+    "armed": 0
+  },
+  "alerts": {
+    "active": 0
+  },
+  "switches": {
+    "agent": true,
+    "plans": true,
+    "orders": "dry",
+    "manage": "dry"
+  },
+  "config": {
+    "maxQtyCeiling": 1,
+    "allowLive": true
+  },
+  "features": {
+    "barsRequest": true,
+    "screenshot": true,
+    "indicatorParameter": true,
+    "indicatorVisibility": true,
+    "chartPeriod": true,
+    "chartTemplate": false,
+    "alertTick": false,
+    "alertBarClose": true
+  }
+}

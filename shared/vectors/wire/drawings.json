@@ -1,0 +1,89 @@
+{
+  "drawings": [
+    {
+      "tag": "AB_L_0001",
+      "kind": "hline",
+      "owner": "agent",
+      "chartId": "c1",
+      "instrument": "MNQ 12-26",
+      "scope": "chart",
+      "price": 20080,
+      "from": null,
+      "to": null,
+      "label": null,
+      "style": {
+        "color": "#3FB950",
+        "opacity": 20,
+        "outline": "#3FB950",
+        "outlineOpacity": 100,
+        "width": 2,
+        "dash": "dash"
+      },
+      "display": {
+        "visible": true,
+        "priceMarker": true,
+        "layer": "behindBars",
+        "locked": true,
+        "overrides": {}
+      },
+      "createdAt": "2026-09-25T09:40:00.000-04:00",
+      "updatedAt": "2026-09-25T09:40:00.000-04:00"
+    },
+    {
+      "tag": "AB_Z_0001",
+      "kind": "zone",
+      "owner": "agent",
+      "chartId": "c1",
+      "instrument": "MNQ 12-26",
+      "scope": "instrument",
+      "top": 20150,
+      "bottom": 20140,
+      "from": "2026-09-25T09:30:00.000-04:00",
+      "to": null,
+      "label": "5m supply",
+      "style": {
+        "color": "#808080",
+        "opacity": 20,
+        "outline": "#808080",
+        "outlineOpacity": 100,
+        "width": 1,
+        "dash": "solid"
+      },
+      "display": {
+        "visible": true,
+        "priceMarker": true,
+        "layer": "behindBars",
+        "locked": true,
+        "overrides": {}
+      },
+      "createdAt": "2026-09-25T09:40:00.000-04:00",
+      "updatedAt": "2026-09-25T09:40:00.000-04:00"
+    },
+    {
+      "tag": "Horizontal Line 12",
+      "kind": "user:HorizontalLine",
+      "owner": "user",
+      "chartId": "c1",
+      "instrument": "MNQ 12-26",
+      "anchors": [
+        {
+          "time": "2026-09-25T09:20:00.000-04:00",
+          "price": 20060
+        }
+      ]
+    },
+    {
+      "tag": "PivotLevel R1",
+      "kind": "indicator:Text",
+      "owner": "indicator",
+      "chartId": "c1",
+      "instrument": "MNQ 12-26",
+      "anchors": [
+        {
+          "time": "2026-09-25T09:20:00.000-04:00",
+          "price": 20120
+        }
+      ]
+    }
+  ]
+}

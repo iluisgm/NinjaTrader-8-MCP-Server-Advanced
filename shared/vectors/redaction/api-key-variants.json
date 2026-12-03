@@ -1,0 +1,1 @@
+{ "name": "apiKey, api_key, API-KEY", "input": { "apiKey": "a", "api_key": "b", "API-KEY": "c", "keep": "d" }, "expected": { "apiKey": "[REDACTED]", "api_key": "[REDACTED]", "API-KEY": "[REDACTED]", "keep": "d" }, "count": 3 }

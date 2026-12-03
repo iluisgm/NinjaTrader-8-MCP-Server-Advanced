@@ -1,0 +1,61 @@
+{
+  "name": "D-051 indicator levels: close above both plots of a band, stop at an indicator plot with params and offset",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Long when price closes above the band",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "long",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "all": [
+          {
+            "close": "above",
+            "level": {
+              "indicator": "EMA",
+              "plot": "EMA",
+              "params": {
+                "Period": 8
+              }
+            }
+          },
+          {
+            "close": "above",
+            "level": {
+              "indicator": "VWAP",
+              "plot": "PlotVWAP"
+            }
+          }
+        ]
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "price",
+      "price": {
+        "indicator": "EMA",
+        "plot": "EMA",
+        "params": {
+          "Period": 21
+        },
+        "offsetTicks": -4
+      },
+      "minTicks": 4,
+      "maxTicks": 80
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 100
+    },
+    "maxRiskUsd": 100,
+    "maxQty": 1
+  },
+  "expectedIssues": []
+}

@@ -1,0 +1,69 @@
+{
+  "name": "drafted at 17:00 inside the no-trade window for the overnight session; extreme_of_last stop",
+  "now": "2026-09-26T17:00:00.000-04:00",
+  "draft": {
+    "name": "Overnight: short a failed push over 20150",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c3",
+    "intent": "entry",
+    "side": "short",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "all": [
+          {
+            "time": {
+              "from": "18:00",
+              "to": "09:30"
+            }
+          },
+          {
+            "any": [
+              {
+                "touch": "at_or_above",
+                "level": 20150
+              },
+              {
+                "touch": "at_or_above",
+                "level": {
+                  "adapter": "sample.sma",
+                  "params": {
+                    "period": 50
+                  },
+                  "offsetTicks": 4
+                }
+              }
+            ]
+          },
+          {
+            "close": "below",
+            "level": 20150
+          }
+        ]
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "bar_extreme",
+      "bar": {
+        "extreme_of_last": 5
+      },
+      "extreme": "auto",
+      "minTicks": 4,
+      "maxTicks": 80
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 100
+    },
+    "maxRiskUsd": 110,
+    "maxQty": 2,
+    "expiresAt": "2026-09-27T09:00:00.000-04:00"
+  },
+  "expectedIssues": []
+}

@@ -1,0 +1,43 @@
+{
+  "requestId": "enter-20261005-1",
+  "actionId": "t_0007",
+  "action": "enter_position",
+  "state": "completed",
+  "final": true,
+  "sent": "yes",
+  "replayed": false,
+  "account": "Sim101",
+  "instrument": "MNQ 12-26",
+  "refs": {
+    "planId": "p_0052",
+    "orderIds": [
+      "ord-0001",
+      "ord-0002"
+    ]
+  },
+  "fill": {
+    "requestedQty": 2,
+    "filledQty": 2,
+    "avgPrice": 20000.25,
+    "partial": false
+  },
+  "stop": {
+    "orderId": "ord-0002",
+    "price": 19950,
+    "qty": 2,
+    "state": "Working"
+  },
+  "before": null,
+  "after": {
+    "position": {
+      "side": "long",
+      "qty": 2,
+      "avgPrice": 20000.25
+    }
+  },
+  "reason": null,
+  "warnings": [
+    "QTY_CAPPED_TO_CEILING"
+  ],
+  "observedAt": "2026-09-25T09:40:03.200-04:00"
+}

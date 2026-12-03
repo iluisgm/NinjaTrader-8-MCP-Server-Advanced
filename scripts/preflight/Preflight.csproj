@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../core/AgentBridge.Core.csproj" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../../addon/AddOns/AgentBridge/JobObject.cs" Link="JobObject.cs" />
+    <None Include="probe-child.cjs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

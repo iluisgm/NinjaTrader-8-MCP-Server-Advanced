@@ -1,0 +1,3 @@
+{ "name": "a stop for another instrument is ignored", "position": { "account": "Sim101", "instrument": "MNQ 12-26", "side": "short", "qty": 2, "avgPrice": 20100.0, "pointValue": 2.0 },
+  "orders": [ { "orderId": "s1", "account": "Sim101", "instrument": "MNQ 12-26", "action": "BuyToCover", "type": "StopMarket", "state": "Accepted", "qty": 1, "filled": 0, "stopPrice": 20150.0 }, { "orderId": "x1", "account": "Sim101", "instrument": "MES 12-26", "action": "BuyToCover", "type": "StopMarket", "state": "Accepted", "qty": 1, "filled": 0, "stopPrice": 5900.0 } ],
+  "expected": { "riskToStops": 100.0, "protectedQty": 1, "unprotectedQty": 1, "stopIds": ["s1"], "notes": ["UNPROTECTED"] } }

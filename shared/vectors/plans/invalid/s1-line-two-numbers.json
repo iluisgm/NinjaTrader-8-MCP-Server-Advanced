@@ -1,0 +1,40 @@
+{
+  "name": "D-055 line compares two lines: two fixed prices are refused",
+  "now": "2026-09-26T09:30:00.000-04:00",
+  "draft": {
+    "name": "Line between two numbers",
+    "account": "Sim101",
+    "instrument": "MNQ 12-26",
+    "hostChartId": "c1",
+    "intent": "entry",
+    "side": "short",
+    "expectedPosition": {
+      "side": "flat"
+    },
+    "trigger": {
+      "condition": {
+        "line": 20100,
+        "below": 20110
+      }
+    },
+    "entry": {
+      "type": "market"
+    },
+    "stop": {
+      "type": "price",
+      "price": 20150
+    },
+    "sizing": {
+      "mode": "risk",
+      "riskUsd": 100
+    },
+    "maxRiskUsd": 100,
+    "maxQty": 1
+  },
+  "expectedIssues": [
+    {
+      "code": "BAD_VALUE",
+      "path": "trigger.condition"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "about": "WP-B1 (DRAFT D-067, spec AGENT-EXECUTION-SPEC.md 5.3): the text rules of the silent notice (POST /v1/notices, tool send_notice) are exactly Kaze's line rules of T-138. accept: texts that must be valid. reject: texts that must be refused, with the first rule that fails, in this order: LENGTH (1 to 48 characters), SHAPE (a capital first, a full stop last), ID (a token like p_0001), TOOL_NAME (contains the name of a registered tool; toolNames below stands for the registry), CHARS (letters, digits, space and , : ; ' - / % + ( ) . only), ACRONYM (a run of two or more capitals), WORD (api json http https url mcp route routes endpoint payload schema tool tools id ids, any case). The fake bridge runs this file now (mcp-server/src/fake/notices.ts); C# NoticeRules runs it in WP-B5. Stated plainly: as written the rules refuse capital-letter acronyms, so a notice must spell out VWAP, EMA and similar names (spec question Q2).",
+  "toolNames": ["get_bars", "draft_plan", "arm_plan", "bridge_status", "send_notice"],
+  "accept": [
+    "Price reached the average price.",
+    "Prior high touched.",
+    "Stop moved up by two ticks.",
+    "Heads up: the trend turned.",
+    "Done.",
+    "Level 20000 held; watching it.",
+    "A (quiet) note, 50% done + more.",
+    "Back at the open - nothing yet."
+  ],
+  "reject": [
+    { "text": "", "reason": "LENGTH" },
+    { "text": "This note is far too long for the little bubble to show it.", "reason": "LENGTH" },
+    { "text": "price reached the average price.", "reason": "SHAPE" },
+    { "text": "Price reached the average price", "reason": "SHAPE" },
+    { "text": "Price reached the average price!", "reason": "SHAPE" },
+    { "text": "Price reached the average price?.", "reason": "CHARS" },
+    { "text": "Stop_moved up.", "reason": "CHARS" },
+    { "text": "Done {now}.", "reason": "CHARS" },
+    { "text": "Cost $5.", "reason": "CHARS" },
+    { "text": "Plan p_0052 is ready.", "reason": "ID" },
+    { "text": "Used get_bars just now.", "reason": "TOOL_NAME" },
+    { "text": "I called arm_plan.", "reason": "TOOL_NAME" },
+    { "text": "Price reached VWAP.", "reason": "ACRONYM" },
+    { "text": "EMA crossed.", "reason": "ACRONYM" },
+    { "text": "Sent it over the API.", "reason": "ACRONYM" },
+    { "text": "Check the json file.", "reason": "WORD" },
+    { "text": "Open the route list.", "reason": "WORD" },
+    { "text": "The tool is slow.", "reason": "WORD" },
+    { "text": "Your id is here.", "reason": "WORD" },
+    { "text": "Reload the url.", "reason": "WORD" }
+  ]
+}
