@@ -80,7 +80,7 @@ jobs:
           cache-dependency-path: mcp-server/package-lock.json
       - run: bash scripts/package-release.sh
       - name: Keep the package as a download of this run
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: nt8-agent-bridge-package
           path: |
