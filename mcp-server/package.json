@@ -19,7 +19,7 @@
     "fake-bridge": "tsx src/fake/main.ts"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@xmldom/xmldom": "0.9.12",
     "xpath": "0.0.34",
     "zod": "4.6.7"
